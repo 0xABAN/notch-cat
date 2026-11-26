@@ -39,7 +39,7 @@ async function applyRules() {
   });
 }
 
-function isBlocked(url) {
+function isBlocked(url, domains) {
   let host;
 
   try {
@@ -55,10 +55,21 @@ async function sweepOpenTabs() {
   const tabs = await chrome.tabs.query({});
 
   for (const tab of tabs) {
-    if (tab.url && isBlocked(tab.url)) {
+    if (tab.url && isBlocked(tab.url, domains)) {
       chrome.tabs.update(tab.id, { url: chrome.runtime.getURL(BLOCK_PAGE) });
     }
   }
 }
+
+async function ruleDomains() {
+  const rules = await chrome.declarativeNetRequest.getDynamicRules();
+  return rules[0]?.condition.requestDomains ?? [];
+}
+
+chrome.tabs.onUpdated.addListener(async (tabId, change) => {
+  if (change.url && isBlocked(change.url, await ruleDomains())) {
+    chrome.tabs.update(tabId, { url: chrome.runtime.getURL(BLOCK_PAGE) });
+  }
+});
 
 connect();
