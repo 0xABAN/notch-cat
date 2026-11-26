@@ -1,4 +1,4 @@
-import KitsuCore
+import NotchCatCore
 import SwiftUI
 
 struct StopChallenge: View {
@@ -19,7 +19,7 @@ struct StopChallenge: View {
                     Text("Turn off \(plan.name)?")
                         .font(.system(size: 20, weight: .semibold))
 
-                    Text("Type these characters exactly. One mistake and you get new ones.\nThen Kitsu keeps blocking for 10 more minutes.")
+                    Text("Type these characters exactly. One mistake and you get new ones.\nThen Notch Cat keeps blocking for 10 more minutes.")
                         .font(.system(size: 12, weight: .medium))
                         .multilineTextAlignment(.center)
                         .opacity(0.65)

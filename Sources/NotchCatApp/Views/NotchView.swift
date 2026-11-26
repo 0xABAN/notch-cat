@@ -1,4 +1,4 @@
-import KitsuCore
+import NotchCatCore
 import SwiftUI
 
 struct NotchView: View {
@@ -101,7 +101,7 @@ private struct OpenContent: View {
                     Image(systemName: "power")
                 }
                 .buttonStyle(ChromeButtonStyle())
-                .help("Quit Kitsu")
+                .help("Quit Notch Cat")
             }
 
             Button(action: onClose) {

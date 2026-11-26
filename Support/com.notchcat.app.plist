@@ -3,9 +3,9 @@
 <plist version="1.0">
 <dict>
     <key>Label</key>
-    <string>com.kitsu.app</string>
+    <string>com.notchcat.app</string>
     <key>Program</key>
-    <string>/Applications/Kitsu.app/Contents/MacOS/Kitsu</string>
+    <string>/Applications/Notch Cat.app/Contents/MacOS/NotchCat</string>
     <key>RunAtLoad</key>
     <true/>
     <key>KeepAlive</key>

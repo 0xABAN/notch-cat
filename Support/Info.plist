@@ -3,11 +3,11 @@
 <plist version="1.0">
 <dict>
     <key>CFBundleIdentifier</key>
-    <string>com.kitsu.app</string>
+    <string>com.notchcat.app</string>
     <key>CFBundleName</key>
-    <string>Kitsu</string>
+    <string>Notch Cat</string>
     <key>CFBundleExecutable</key>
-    <string>Kitsu</string>
+    <string>NotchCat</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>

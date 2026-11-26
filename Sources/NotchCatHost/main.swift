@@ -1,5 +1,5 @@
 import Foundation
-import KitsuCore
+import NotchCatCore
 
 Thread.detachNewThread {
     while !FileHandle.standardInput.availableData.isEmpty {}
@@ -7,9 +7,9 @@ Thread.detachNewThread {
 }
 
 func blockedDomains() -> [String] {
-    guard let data = try? Data(contentsOf: KitsuPaths.stateURL) else { return [] }
+    guard let data = try? Data(contentsOf: NotchCatPaths.stateURL) else { return [] }
 
-    return try! JSONDecoder().decode(KitsuState.self, from: data).blockedDomains
+    return try! JSONDecoder().decode(NotchCatState.self, from: data).blockedDomains
 }
 
 func send(_ domains: [String]) {

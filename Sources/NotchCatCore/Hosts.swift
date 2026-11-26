@@ -1,8 +1,8 @@
 import Foundation
 
 public enum Hosts {
-    static let begin = "# kitsu:begin"
-    static let end = "# kitsu:end"
+    static let begin = "# notchcat:begin"
+    static let end = "# notchcat:end"
 
     public static func apply(domains: [String], to contents: String) -> String {
         var lines = contents.components(separatedBy: "\n")

@@ -1,4 +1,4 @@
-const HOST = "com.kitsu.host";
+const HOST = "com.notchcat.host";
 const BLOCK_PAGE = "/blocked.html";
 
 let domains = [];

@@ -1,0 +1,7 @@
+{
+  "name": "com.notchcat.host",
+  "description": "Notch Cat",
+  "path": "/Applications/Notch Cat.app/Contents/MacOS/notchcat-host",
+  "type": "stdio",
+  "allowed_origins": ["chrome-extension://enbgnjplldlooopkpaihfgakaamocjll/"]
+}

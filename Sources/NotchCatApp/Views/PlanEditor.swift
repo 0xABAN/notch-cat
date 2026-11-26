@@ -1,4 +1,4 @@
-import KitsuCore
+import NotchCatCore
 import SwiftUI
 
 struct PlanEditor: View {

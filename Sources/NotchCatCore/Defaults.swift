@@ -1,7 +1,7 @@
 import Foundation
 
-extension KitsuState {
-    public static let defaults = KitsuState(plans: [
+extension NotchCatState {
+    public static let defaults = NotchCatState(plans: [
         Plan(
             name: "Focus at Work",
             domains: [

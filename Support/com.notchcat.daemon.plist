@@ -3,12 +3,12 @@
 <plist version="1.0">
 <dict>
     <key>Label</key>
-    <string>com.kitsu.daemon</string>
+    <string>com.notchcat.daemon</string>
     <key>Program</key>
-    <string>/Library/PrivilegedHelperTools/kitsud</string>
+    <string>/Library/PrivilegedHelperTools/notchcatd</string>
     <key>MachServices</key>
     <dict>
-        <key>com.kitsu.daemon</key>
+        <key>com.notchcat.daemon</key>
         <true/>
     </dict>
     <key>RunAtLoad</key>

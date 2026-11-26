@@ -1,5 +1,5 @@
 import Foundation
-import KitsuCore
+import NotchCatCore
 
 @MainActor
 final class DaemonClient {
@@ -12,7 +12,7 @@ final class DaemonClient {
         return try await withCheckedThrowingContinuation { continuation in
             let proxy = connection.remoteObjectProxyWithErrorHandler { error in
                 continuation.resume(throwing: error)
-            } as! KitsuDaemonXPC
+            } as! NotchCatDaemonXPC
 
             proxy.handle(data) { reply in
                 continuation.resume(with: Result { try JSONDecoder().decode(Response.self, from: reply) })
@@ -25,8 +25,8 @@ final class DaemonClient {
             return connection
         }
 
-        let connection = NSXPCConnection(machServiceName: KitsuPaths.machService, options: .privileged)
-        connection.remoteObjectInterface = NSXPCInterface(with: KitsuDaemonXPC.self)
+        let connection = NSXPCConnection(machServiceName: NotchCatPaths.machService, options: .privileged)
+        connection.remoteObjectInterface = NSXPCInterface(with: NotchCatDaemonXPC.self)
         connection.invalidationHandler = { [weak self] in
             Task { @MainActor in self?.connection = nil }
         }

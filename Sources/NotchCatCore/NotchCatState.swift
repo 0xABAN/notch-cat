@@ -1,13 +1,13 @@
 import Foundation
 
-public enum KitsuError: LocalizedError, Equatable {
+public enum NotchCatError: LocalizedError, Equatable {
     case planNotFound
     case planIsOn
     case planIsOff
     case cannotLoosen
     case alreadyStopping
     case wrongChallenge
-    case cannotBlockKitsu
+    case cannotBlockItself
 
     public var errorDescription: String? {
         switch self {
@@ -17,15 +17,15 @@ public enum KitsuError: LocalizedError, Equatable {
         case .cannotLoosen: "A plan that's on can only be tightened."
         case .alreadyStopping: "This plan is already stopping."
         case .wrongChallenge: "That didn't match. Try again."
-        case .cannotBlockKitsu: "Kitsu can't block itself."
+        case .cannotBlockItself: "Notch Cat can't block itself."
         }
     }
 }
 
-public struct KitsuState: Codable, Equatable, Sendable {
+public struct NotchCatState: Codable, Equatable, Sendable {
     public static let stopDelay: TimeInterval = 10 * 60
     public static let challengeLength = 25
-    public static let kitsuBundleID = "com.kitsu.app"
+    public static let notchCatBundleID = "com.notchcat.app"
     public static let activityMonitorBundleID = "com.apple.ActivityMonitor"
 
     public var plans: [Plan] = []
@@ -69,8 +69,8 @@ public struct KitsuState: Codable, Equatable, Sendable {
         cleaned.domains = unique(edited.domains.compactMap(Domain.normalize), by: \.self)
         cleaned.apps = unique(edited.apps, by: \.bundleID)
 
-        if cleaned.apps.contains(where: { $0.bundleID == Self.kitsuBundleID }) {
-            throw KitsuError.cannotBlockKitsu
+        if cleaned.apps.contains(where: { $0.bundleID == Self.notchCatBundleID }) {
+            throw NotchCatError.cannotBlockItself
         }
 
         if current.isOn {
@@ -78,7 +78,7 @@ public struct KitsuState: Codable, Equatable, Sendable {
             let keepsDomains = Set(cleaned.domains).isSuperset(of: current.domains)
             let keepsApps = Set(cleaned.apps.map(\.bundleID)).isSuperset(of: current.apps.map(\.bundleID))
 
-            guard keepsName, keepsDomains, keepsApps else { throw KitsuError.cannotLoosen }
+            guard keepsName, keepsDomains, keepsApps else { throw NotchCatError.cannotLoosen }
         }
 
         plans[index] = cleaned
@@ -86,7 +86,7 @@ public struct KitsuState: Codable, Equatable, Sendable {
 
     public mutating func deletePlan(_ id: UUID) throws {
         let index = try indexOf(id)
-        guard !plans[index].isOn else { throw KitsuError.planIsOn }
+        guard !plans[index].isOn else { throw NotchCatError.planIsOn }
 
         plans.remove(at: index)
     }
@@ -98,9 +98,9 @@ public struct KitsuState: Codable, Equatable, Sendable {
 
     public mutating func confirmStop(_ id: UUID, typed: String, challenge: String?, now: Date) throws {
         let index = try indexOf(id)
-        guard plans[index].isOn else { throw KitsuError.planIsOff }
-        guard plans[index].stopsAt == nil else { throw KitsuError.alreadyStopping }
-        guard let challenge, typed == challenge else { throw KitsuError.wrongChallenge }
+        guard plans[index].isOn else { throw NotchCatError.planIsOff }
+        guard plans[index].stopsAt == nil else { throw NotchCatError.alreadyStopping }
+        guard let challenge, typed == challenge else { throw NotchCatError.wrongChallenge }
 
         plans[index].stopsAt = now.addingTimeInterval(Self.stopDelay)
     }
@@ -134,7 +134,7 @@ public struct KitsuState: Codable, Equatable, Sendable {
     }
 
     private func indexOf(_ id: UUID) throws -> Int {
-        guard let index = plans.firstIndex(where: { $0.id == id }) else { throw KitsuError.planNotFound }
+        guard let index = plans.firstIndex(where: { $0.id == id }) else { throw NotchCatError.planNotFound }
         return index
     }
 

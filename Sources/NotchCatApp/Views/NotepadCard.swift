@@ -46,7 +46,7 @@ struct NotepadCard: View {
 }
 
 private enum DailyNote {
-    static let folder = URL.applicationSupportDirectory.appending(path: "Kitsu/Notes")
+    static let folder = URL.applicationSupportDirectory.appending(path: "Notch Cat/Notes")
 
     static func url(for day: Date) -> URL {
         folder.appending(path: day.formatted(Date.ISO8601FormatStyle(timeZone: .current).year().month().day()) + ".txt")

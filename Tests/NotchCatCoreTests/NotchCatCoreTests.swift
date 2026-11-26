@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import KitsuCore
+@testable import NotchCatCore
 
 @Test func normalizesDomains() {
     #expect(Domain.normalize("https://www.YouTube.com/shorts?x=1") == "youtube.com")
@@ -10,7 +10,7 @@ import Testing
     #expect(Domain.normalize("bad domain.com") == nil)
 }
 
-@Test func replacesOnlyKitsuSectionInHosts() {
+@Test func replacesOnlyOwnSectionInHosts() {
     let original = "127.0.0.1 localhost\n"
 
     let blocked = Hosts.apply(domains: ["x.com"], to: original)
@@ -26,7 +26,7 @@ import Testing
 }
 
 @Test func onPlansCanOnlyBeTightened() throws {
-    var state = KitsuState()
+    var state = NotchCatState()
     var plan = state.createPlan(name: "Work")
     plan.domains = ["reddit.com", "x.com"]
     try state.update(plan)
@@ -37,17 +37,17 @@ import Testing
     #expect(state.blockedDomains == ["reddit.com", "x.com", "youtube.com"])
 
     plan.domains = ["reddit.com"]
-    #expect(throws: KitsuError.cannotLoosen) { try state.update(plan) }
+    #expect(throws: NotchCatError.cannotLoosen) { try state.update(plan) }
 
     plan.domains = ["reddit.com", "x.com", "youtube.com"]
     plan.name = "Renamed"
-    #expect(throws: KitsuError.cannotLoosen) { try state.update(plan) }
+    #expect(throws: NotchCatError.cannotLoosen) { try state.update(plan) }
 
-    #expect(throws: KitsuError.planIsOn) { try state.deletePlan(plan.id) }
+    #expect(throws: NotchCatError.planIsOn) { try state.deletePlan(plan.id) }
 }
 
 @Test func editsCannotFlipPlanOn() throws {
-    var state = KitsuState()
+    var state = NotchCatState()
     var plan = state.createPlan(name: "Work")
     try state.turnOn(plan.id)
 
@@ -57,12 +57,12 @@ import Testing
 }
 
 @Test func stoppingNeedsChallengeThenWait() throws {
-    var state = KitsuState()
+    var state = NotchCatState()
     let plan = state.createPlan(name: "Work")
     try state.turnOn(plan.id)
 
     let start = Date()
-    #expect(throws: KitsuError.wrongChallenge) {
+    #expect(throws: NotchCatError.wrongChallenge) {
         try state.confirmStop(plan.id, typed: "nope", challenge: "abc", now: start)
     }
 
@@ -77,16 +77,16 @@ import Testing
 }
 
 @Test func activityMonitorBlockedOnlyWhilePlanIsOn() throws {
-    var state = KitsuState()
+    var state = NotchCatState()
     let plan = state.createPlan(name: "Work")
     #expect(state.blockedBundleIDs.isEmpty)
 
     try state.turnOn(plan.id)
-    #expect(state.blockedBundleIDs == [KitsuState.activityMonitorBundleID])
+    #expect(state.blockedBundleIDs == [NotchCatState.activityMonitorBundleID])
 }
 
 @Test func defaultsMirrorFocusMePlans() {
-    let plans = KitsuState.defaults.plans
+    let plans = NotchCatState.defaults.plans
 
     #expect(plans.map(\.domains.count) == [34, 13])
     #expect(plans[0].apps.count == 3)
@@ -95,7 +95,7 @@ import Testing
 }
 
 @Test func challengeIsTwentyFiveCharacters() {
-    #expect(KitsuState.makeChallenge().count == 25)
+    #expect(NotchCatState.makeChallenge().count == 25)
 }
 
 @Test func focusTallyCountsOnTimeAndResetsAtMidnight() {
@@ -133,7 +133,7 @@ import Testing
 @Test func readsStateSavedBeforeTheFocusTally() throws {
     let saved = #"{"plans":[{"id":"D87735A5-C84F-4BBB-80F1-E7F870037BA0","name":"Work","domains":["x.com"],"apps":[],"isOn":true}]}"#
 
-    let state = try JSONDecoder().decode(KitsuState.self, from: Data(saved.utf8))
+    let state = try JSONDecoder().decode(NotchCatState.self, from: Data(saved.utf8))
     #expect(state.plans[0].isOn)
     #expect(state.focus == FocusTally())
 }

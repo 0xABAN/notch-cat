@@ -13,7 +13,7 @@ struct Mascot: View {
             .interpolation(.high)
             .frame(width: size, height: size)
             .rotationEffect(.degrees(isTilted ? 6 : -6), anchor: .bottom)
-            .accessibilityLabel("Kitsu")
+            .accessibilityLabel("Notch Cat")
             .onAppear {
                 withAnimation(.easeInOut(duration: 1.4).repeatForever(autoreverses: true)) {
                     isTilted = true

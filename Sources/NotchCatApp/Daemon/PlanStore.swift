@@ -1,14 +1,14 @@
 import Foundation
-import KitsuCore
+import NotchCatCore
 
 @MainActor
 final class PlanStore: ObservableObject {
-    @Published private(set) var state = KitsuState()
+    @Published private(set) var state = NotchCatState()
     @Published var error: String?
     @Published private(set) var isReachable = true
 
     private let client = DaemonClient()
-    private let unreachable = "Can't reach Kitsu's background service."
+    private let unreachable = "Can't reach Notch Cat's background service."
 
     var anyPlanOn: Bool {
         state.plans.contains(where: \.isOn)

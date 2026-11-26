@@ -1,5 +1,5 @@
 import AppKit
-import KitsuCore
+import NotchCatCore
 
 enum InstalledApps {
     static let all: [BlockedApp] = {
@@ -16,7 +16,7 @@ enum InstalledApps {
 
             return names.filter { $0.hasSuffix(".app") }.compactMap { name in
                 let path = "\(folder)/\(name)"
-                guard let bundleID = Bundle(path: path)?.bundleIdentifier, bundleID != KitsuState.kitsuBundleID else { return nil }
+                guard let bundleID = Bundle(path: path)?.bundleIdentifier, bundleID != NotchCatState.notchCatBundleID else { return nil }
 
                 return BlockedApp(bundleID: bundleID, name: FileManager.default.displayName(atPath: path).replacingOccurrences(of: ".app", with: ""), path: path)
             }

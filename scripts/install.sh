@@ -16,38 +16,38 @@ build=(sudo -u "$user" env DEVELOPER_DIR=/Applications/Xcode.app/Contents/Develo
 "${build[@]}"
 bin=$("${build[@]}" --show-bin-path)
 
-launchctl bootout "gui/$uid/com.kitsu.app" 2>/dev/null || true
-launchctl bootout system/com.kitsu.daemon 2>/dev/null || true
+launchctl bootout "gui/$uid/com.notchcat.app" 2>/dev/null || true
+launchctl bootout system/com.notchcat.daemon 2>/dev/null || true
 
-app=/Applications/Kitsu.app
+app="/Applications/Notch Cat.app"
 rm -rf "$app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp Support/Info.plist "$app/Contents/"
 cp Support/mascot.png "$app/Contents/Resources/"
-cp "$bin/Kitsu" "$bin/kitsu-host" "$app/Contents/MacOS/"
-codesign --force --sign - "$app/Contents/MacOS/kitsu-host"
+cp "$bin/NotchCat" "$bin/notchcat-host" "$app/Contents/MacOS/"
+codesign --force --sign - "$app/Contents/MacOS/notchcat-host"
 codesign --force --sign - "$app"
 
 install -d /Library/PrivilegedHelperTools
-install -m 755 "$bin/kitsud" /Library/PrivilegedHelperTools/kitsud
-codesign --force --sign - /Library/PrivilegedHelperTools/kitsud
+install -m 755 "$bin/notchcatd" /Library/PrivilegedHelperTools/notchcatd
+codesign --force --sign - /Library/PrivilegedHelperTools/notchcatd
 
-install -m 644 Support/com.kitsu.daemon.plist /Library/LaunchDaemons/
-install -m 644 Support/com.kitsu.app.plist /Library/LaunchAgents/
+install -m 644 Support/com.notchcat.daemon.plist /Library/LaunchDaemons/
+install -m 644 Support/com.notchcat.app.plist /Library/LaunchAgents/
 
-support="/Library/Application Support/Kitsu"
+support="/Library/Application Support/Notch Cat"
 install -d "$support"
 rm -rf "$support/Extension"
 cp -R Extension "$support/Extension"
 
 hosts_dir="$home/Library/Application Support/Google/Chrome/NativeMessagingHosts"
 sudo -u "$user" mkdir -p "$hosts_dir"
-install -o "$user" -m 644 Support/com.kitsu.host.json "$hosts_dir/"
+install -o "$user" -m 644 Support/com.notchcat.host.json "$hosts_dir/"
 
-launchctl bootstrap system /Library/LaunchDaemons/com.kitsu.daemon.plist
-launchctl bootstrap "gui/$uid" /Library/LaunchAgents/com.kitsu.app.plist
+launchctl bootstrap system /Library/LaunchDaemons/com.notchcat.daemon.plist
+launchctl bootstrap "gui/$uid" /Library/LaunchAgents/com.notchcat.app.plist
 
 echo
-echo "Kitsu is installed. Click the notch or press Option-N."
+echo "Notch Cat is installed. Click the notch or press Option-N."
 echo "Chrome extension (one time): chrome://extensions → Developer mode → Load unpacked →"
 echo "  $support/Extension"

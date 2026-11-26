@@ -1,9 +1,9 @@
 import Foundation
-import KitsuCore
+import NotchCatCore
 
-final class Daemon: NSObject, NSXPCListenerDelegate, KitsuDaemonXPC {
-    private let queue = DispatchQueue(label: "com.kitsu.daemon")
-    private let listener = NSXPCListener(machServiceName: KitsuPaths.machService)
+final class Daemon: NSObject, NSXPCListenerDelegate, NotchCatDaemonXPC {
+    private let queue = DispatchQueue(label: "com.notchcat.daemon")
+    private let listener = NSXPCListener(machServiceName: NotchCatPaths.machService)
     private let appBlocker = AppBlocker()
 
     private var state = Daemon.loadState()
@@ -27,7 +27,7 @@ final class Daemon: NSObject, NSXPCListenerDelegate, KitsuDaemonXPC {
     }
 
     func listener(_ listener: NSXPCListener, shouldAcceptNewConnection connection: NSXPCConnection) -> Bool {
-        connection.exportedInterface = NSXPCInterface(with: KitsuDaemonXPC.self)
+        connection.exportedInterface = NSXPCInterface(with: NotchCatDaemonXPC.self)
         connection.exportedObject = self
         connection.resume()
         return true
@@ -69,7 +69,7 @@ final class Daemon: NSObject, NSXPCListenerDelegate, KitsuDaemonXPC {
             try state.turnOn(id)
 
         case .requestChallenge(let id):
-            challenge = KitsuState.makeChallenge()
+            challenge = NotchCatState.makeChallenge()
             challenges[id] = challenge
 
         case .confirmStop(let id, let typed):
@@ -116,11 +116,11 @@ final class Daemon: NSObject, NSXPCListenerDelegate, KitsuDaemonXPC {
     private func enforce() {
         appBlocker.enforce(state.blockedBundleIDs)
 
-        let current = try! String(contentsOf: KitsuPaths.hostsURL, encoding: .utf8)
+        let current = try! String(contentsOf: NotchCatPaths.hostsURL, encoding: .utf8)
         let wanted = Hosts.apply(domains: state.blockedDomains, to: current)
         guard wanted != current else { return }
 
-        try! wanted.write(to: KitsuPaths.hostsURL, atomically: true, encoding: .utf8)
+        try! wanted.write(to: NotchCatPaths.hostsURL, atomically: true, encoding: .utf8)
         flushDNS()
     }
 
@@ -135,15 +135,15 @@ final class Daemon: NSObject, NSXPCListenerDelegate, KitsuDaemonXPC {
     }
 
     private func saveState() {
-        let url = KitsuPaths.stateURL
+        let url = NotchCatPaths.stateURL
         try! FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
         try! JSONEncoder().encode(state).write(to: url, options: .atomic)
         lastSave = Date()
     }
 
-    private static func loadState() -> KitsuState {
-        guard let data = try? Data(contentsOf: KitsuPaths.stateURL) else { return KitsuState.defaults }
+    private static func loadState() -> NotchCatState {
+        guard let data = try? Data(contentsOf: NotchCatPaths.stateURL) else { return NotchCatState.defaults }
 
-        return try! JSONDecoder().decode(KitsuState.self, from: data)
+        return try! JSONDecoder().decode(NotchCatState.self, from: data)
     }
 }

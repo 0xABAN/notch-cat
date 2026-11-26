@@ -1,8 +1,8 @@
 import Foundation
 
-public enum KitsuPaths {
-    public static let machService = "com.kitsu.daemon"
-    public static let stateURL = URL(fileURLWithPath: "/Library/Application Support/Kitsu/state.json")
+public enum NotchCatPaths {
+    public static let machService = "com.notchcat.daemon"
+    public static let stateURL = URL(fileURLWithPath: "/Library/Application Support/Notch Cat/state.json")
     public static let hostsURL = URL(fileURLWithPath: "/private/etc/hosts")
 }
 
@@ -18,17 +18,17 @@ public enum Request: Codable, Sendable {
 }
 
 public struct Response: Codable, Sendable {
-    public var state: KitsuState
+    public var state: NotchCatState
     public var challenge: String?
     public var error: String?
 
-    public init(state: KitsuState, challenge: String? = nil, error: String? = nil) {
+    public init(state: NotchCatState, challenge: String? = nil, error: String? = nil) {
         self.state = state
         self.challenge = challenge
         self.error = error
     }
 }
 
-@objc public protocol KitsuDaemonXPC {
+@objc public protocol NotchCatDaemonXPC {
     func handle(_ request: Data, reply: @escaping (Data) -> Void)
 }

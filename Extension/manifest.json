@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Kitsu",
+  "name": "Notch Cat",
   "version": "1.0",
-  "description": "Blocks the websites in your Kitsu plans.",
+  "description": "Blocks the websites in your Notch Cat plans.",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAw06GJ3DeFKu/djMgE3ugM5WVI3Rr2eLDgoCNpCZt1PNHMRq+CVqcDoDnxRekecIbAcmck6wNs71zRo9zxQM8WpMDCsiyI/+JaQMIIDBpV9/GZGSV20f0kkbYdmdxstyXe884u1EYrG2khBzFD0Y2e62AkuWs/fQr0qfBED8if4XgfPQpLxjFIqfM06HvIec0IoO33io3hm/MjghVVdLEgeTIfjrnFp1FTnuC161aBGg4ksNfrv28pilBI9ZoNyxwilS/u2cvADJNe6y88VqGqdT1e5t1GEkmK2rJwogvjzvqvxGQyrCmCSZcnCXVZ3weCx8JlsrKxGAaJHnMRzkmgQIDAQAB",
   "permissions": ["nativeMessaging", "declarativeNetRequest", "tabs"],
   "host_permissions": ["<all_urls>"],
