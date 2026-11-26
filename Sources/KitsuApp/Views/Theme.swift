@@ -145,3 +145,18 @@ struct ShakeEffect: GeometryEffect {
         ProjectionTransform(CGAffineTransform(translationX: 8 * sin(animatableData * .pi * 4), y: 0))
     }
 }
+
+struct TiltEffect: GeometryEffect {
+    var animatableData: CGFloat
+
+    func effectValue(size: CGSize) -> ProjectionTransform {
+        let progress = animatableData - animatableData.rounded(.down)
+        let angle = 0.3 * sin(progress * .pi * 4) * (1 - progress)
+
+        let tilt = CGAffineTransform(translationX: size.width / 2, y: size.height / 2)
+            .rotated(by: angle)
+            .translatedBy(x: -size.width / 2, y: -size.height / 2)
+
+        return ProjectionTransform(tilt)
+    }
+}

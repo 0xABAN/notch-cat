@@ -206,7 +206,7 @@ private struct TargetRow: View {
                 .opacity(0.55)
             } else {
                 Button {
-                    withAnimation(.linear(duration: 0.4)) { lockShakes += 1 }
+                    withAnimation(.linear(duration: 0.5)) { lockShakes += 1 }
                 } label: {
                     Image(systemName: "lock.fill")
                         .font(.system(size: 10, weight: .bold))
@@ -215,7 +215,7 @@ private struct TargetRow: View {
                 }
                 .buttonStyle(.plain)
                 .opacity(0.55)
-                .modifier(ShakeEffect(animatableData: lockShakes))
+                .modifier(TiltEffect(animatableData: lockShakes))
             }
         }
         .padding(.horizontal, 9)
