@@ -108,9 +108,7 @@ final class NotchController {
             return
         }
 
-        let body = open
-            ? NotchModel.openSize
-            : CGSize(width: model.notchSize.width + NotchModel.hoverGrowth.width, height: model.notchSize.height + NotchModel.hoverGrowth.height)
+        let body = open ? NotchModel.openSize : model.notchSize
 
         let size = CGSize(width: body.width + NotchModel.earRadius * 2, height: body.height)
         let origin = CGPoint(x: screen.frame.midX - size.width / 2, y: screen.frame.maxY - size.height)

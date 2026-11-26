@@ -10,7 +10,6 @@ enum Route: Equatable {
 final class NotchModel: ObservableObject {
     static let openSize = CGSize(width: 760, height: 330)
     static let earRadius: CGFloat = 10
-    static let hoverGrowth = CGSize(width: 16, height: 4)
 
     @Published var isOpen = false
     @Published var route = Route.plans

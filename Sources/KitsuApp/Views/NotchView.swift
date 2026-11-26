@@ -8,15 +8,8 @@ struct NotchView: View {
     let onOpen: () -> Void
     let onClose: () -> Void
 
-    @State private var isHovering = false
-
     private var bodySize: CGSize {
-        if model.isOpen {
-            return NotchModel.openSize
-        }
-
-        let growth = isHovering ? NotchModel.hoverGrowth : .zero
-        return CGSize(width: model.notchSize.width + growth.width, height: model.notchSize.height + growth.height)
+        model.isOpen ? NotchModel.openSize : model.notchSize
     }
 
     var body: some View {
@@ -24,11 +17,6 @@ struct NotchView: View {
             NotchShape(earRadius: NotchModel.earRadius, bottomRadius: model.isOpen ? 30 : 10)
                 .fill(Color.black)
                 .frame(width: bodySize.width + NotchModel.earRadius * 2, height: bodySize.height)
-                .onHover { hovering in
-                    withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
-                        isHovering = hovering && !model.isOpen
-                    }
-                }
                 .onTapGesture {
                     if !model.isOpen {
                         onOpen()
