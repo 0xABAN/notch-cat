@@ -16,6 +16,10 @@ final class NotchPanel: NSPanel {
     override var canBecomeKey: Bool { true }
 }
 
+final class FirstClickHostingView<Content: View>: NSHostingView<Content> {
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+}
+
 @MainActor
 final class NotchController {
     private let model = NotchModel()
@@ -27,7 +31,7 @@ final class NotchController {
         self.store = store
 
         let root = NotchView(model: model, store: store, onOpen: { [weak self] in self?.open() }, onClose: { [weak self] in self?.close() })
-        panel.contentView = NSHostingView(rootView: root)
+        panel.contentView = FirstClickHostingView(rootView: root)
 
         NotificationCenter.default.addObserver(forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.layout() }
