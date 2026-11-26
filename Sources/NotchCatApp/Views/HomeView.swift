@@ -241,8 +241,11 @@ private struct TodayCard: View {
                 Spacer()
 
                 VStack(spacing: 10) {
-                    TimelineView(.periodic(from: lastMinuteMark, by: 60)) { context in
-                        DotMatrixText(text: clock(focus.total(at: context.date)))
+                    TimelineView(.periodic(from: lastMinuteMark, by: isRunning ? 1 : 60)) { context in
+                        DotMatrixText(
+                            text: clock(focus.total(at: context.date)),
+                            dimsColon: isRunning && Int(context.date.timeIntervalSince(lastMinuteMark).rounded()) % 2 == 1
+                        )
                     }
 
                     Text("“\(Self.quotes[quoteIndex])”")
@@ -267,6 +270,10 @@ private struct TodayCard: View {
                 }
             }
         }
+    }
+
+    private var isRunning: Bool {
+        focus.runningSince != nil
     }
 
     private var lastMinuteMark: Date {

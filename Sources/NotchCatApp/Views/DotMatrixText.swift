@@ -2,6 +2,7 @@ import SwiftUI
 
 struct DotMatrixText: View {
     let text: String
+    var dimsColon = false
 
     private let dot: CGFloat = 3.8
     private let gap: CGFloat = 2.2
@@ -27,6 +28,14 @@ struct DotMatrixText: View {
         text.reduce(0) { $0 + (Self.glyphs[$1]?[0].count ?? 0) + spacing } - spacing
     }
 
+    private func opacity(of character: Character) -> Double {
+        switch character {
+        case "0": 0.7
+        case ":": dimsColon ? 0.15 : 1
+        default: 1
+        }
+    }
+
     var body: some View {
         Canvas { context, _ in
             var x: CGFloat = 0
@@ -34,7 +43,7 @@ struct DotMatrixText: View {
             for character in text {
                 guard let rows = Self.glyphs[character] else { continue }
 
-                let ink: GraphicsContext.Shading = .color(character == "0" ? Color.black.opacity(0.7) : .black)
+                let ink: GraphicsContext.Shading = .color(.black.opacity(opacity(of: character)))
 
                 for (row, bits) in rows.enumerated() {
                     for (column, bit) in bits.enumerated() where bit == "1" {
