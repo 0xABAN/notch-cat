@@ -32,18 +32,13 @@ struct PlanEditor: View {
 
                     Spacer()
 
-                    if plan.isOn {
-                        Label("On · you can only add", systemImage: "lock.fill")
-                            .font(.system(size: 12, weight: .medium))
-                            .opacity(0.65)
-                    } else {
+                    if !plan.isOn {
                         Button {
                             Task { await store.send(.deletePlan(plan.id)) }
                         } label: {
                             Image(systemName: "trash")
                         }
                         .buttonStyle(CircleButtonStyle())
-                        .help("Delete plan")
                     }
                 }
 
@@ -184,6 +179,8 @@ private struct TargetRow: View {
     let actionImage: String
     let action: (() -> Void)?
 
+    @State private var lockShakes: CGFloat = 0
+
     var body: some View {
         HStack(spacing: 8) {
             icon
@@ -207,6 +204,18 @@ private struct TargetRow: View {
                 }
                 .buttonStyle(.plain)
                 .opacity(0.55)
+            } else {
+                Button {
+                    withAnimation(.linear(duration: 0.4)) { lockShakes += 1 }
+                } label: {
+                    Image(systemName: "lock.fill")
+                        .font(.system(size: 10, weight: .bold))
+                        .frame(width: 20, height: 20)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .opacity(0.55)
+                .modifier(ShakeEffect(animatableData: lockShakes))
             }
         }
         .padding(.horizontal, 9)
