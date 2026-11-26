@@ -10,7 +10,8 @@ extension KitsuState {
                 "forbes.com", "news.google.com", "huffpost.com", "dailymail.co.uk", "indiatimes.com",
                 "aljazeera.com", "washingtonpost.com", "foxnews.com", "nbcnews.com", "usatoday.com",
                 "apnews.com", "netflix.com", "twitch.tv", "hulu.com", "disneyplus.com", "primevideo.com",
-                "crunchyroll.com",
+                "crunchyroll.com", "mail.google.com", "gmail.com", "outlook.com", "outlook.live.com",
+                "outlook.office.com", "outlook.office365.com",
             ],
             apps: [
                 BlockedApp(bundleID: "com.microsoft.Outlook", name: "Microsoft Outlook", path: "/Applications/Microsoft Outlook.app"),
