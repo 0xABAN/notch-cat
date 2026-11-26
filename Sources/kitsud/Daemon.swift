@@ -1,0 +1,127 @@
+import Foundation
+import KitsuCore
+
+final class Daemon: NSObject, NSXPCListenerDelegate, KitsuDaemonXPC {
+    private let queue = DispatchQueue(label: "com.kitsu.daemon")
+    private let listener = NSXPCListener(machServiceName: KitsuPaths.machService)
+    private let appBlocker = AppBlocker()
+
+    private var state = Daemon.loadState()
+    private var challenges: [UUID: String] = [:]
+    private var timer: DispatchSourceTimer?
+
+    func start() {
+        listener.delegate = self
+        listener.resume()
+
+        let timer = DispatchSource.makeTimerSource(queue: queue)
+        timer.schedule(deadline: .now(), repeating: 1)
+        timer.setEventHandler { [weak self] in self?.tick() }
+        timer.resume()
+
+        self.timer = timer
+    }
+
+    func listener(_ listener: NSXPCListener, shouldAcceptNewConnection connection: NSXPCConnection) -> Bool {
+        connection.exportedInterface = NSXPCInterface(with: KitsuDaemonXPC.self)
+        connection.exportedObject = self
+        connection.resume()
+        return true
+    }
+
+    func handle(_ data: Data, reply: @escaping (Data) -> Void) {
+        queue.async {
+            let response: Response
+
+            do {
+                let request = try JSONDecoder().decode(Request.self, from: data)
+                response = try self.perform(request)
+            } catch {
+                response = Response(state: self.state, error: error.localizedDescription)
+            }
+
+            reply(try! JSONEncoder().encode(response))
+        }
+    }
+
+    private func perform(_ request: Request) throws -> Response {
+        let before = state
+        var challenge: String?
+
+        switch request {
+        case .state:
+            break
+
+        case .createPlan(let name):
+            _ = state.createPlan(name: name)
+
+        case .updatePlan(let plan):
+            try state.update(plan)
+
+        case .deletePlan(let id):
+            try state.deletePlan(id)
+
+        case .turnOn(let id):
+            try state.turnOn(id)
+
+        case .requestChallenge(let id):
+            challenge = KitsuState.makeChallenge()
+            challenges[id] = challenge
+
+        case .confirmStop(let id, let typed):
+            defer { challenges[id] = nil }
+            try state.confirmStop(id, typed: typed, challenge: challenges[id], now: Date())
+
+        case .cancelStop(let id):
+            try state.cancelStop(id)
+        }
+
+        if state != before {
+            saveState()
+            enforce()
+        }
+
+        return Response(state: state, challenge: challenge)
+    }
+
+    private func tick() {
+        if state.finishStops(now: Date()) {
+            saveState()
+        }
+
+        enforce()
+    }
+
+    private func enforce() {
+        appBlocker.enforce(state.blockedBundleIDs)
+
+        let current = try! String(contentsOf: KitsuPaths.hostsURL, encoding: .utf8)
+        let wanted = Hosts.apply(domains: state.blockedDomains, to: current)
+        guard wanted != current else { return }
+
+        try! wanted.write(to: KitsuPaths.hostsURL, atomically: true, encoding: .utf8)
+        flushDNS()
+    }
+
+    private func flushDNS() {
+        for (tool, arguments) in [("/usr/bin/dscacheutil", ["-flushcache"]), ("/usr/bin/killall", ["-HUP", "mDNSResponder"])] {
+            let process = Process()
+            process.executableURL = URL(fileURLWithPath: tool)
+            process.arguments = arguments
+            try? process.run()
+            process.waitUntilExit()
+        }
+    }
+
+    private func saveState() {
+        let url = KitsuPaths.stateURL
+        try! FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try! JSONEncoder().encode(state).write(to: url, options: .atomic)
+    }
+
+    private static func loadState() -> KitsuState {
+        guard let data = try? Data(contentsOf: KitsuPaths.stateURL) else { return KitsuState() }
+
+        return try! JSONDecoder().decode(KitsuState.self, from: data)
+    }
+}
