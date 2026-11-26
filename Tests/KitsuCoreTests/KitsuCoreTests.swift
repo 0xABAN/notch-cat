@@ -85,6 +85,15 @@ import Testing
     #expect(state.blockedBundleIDs == [KitsuState.activityMonitorBundleID])
 }
 
+@Test func defaultsMirrorFocusMePlans() {
+    let plans = KitsuState.defaults.plans
+
+    #expect(plans.map(\.domains.count) == [28, 13])
+    #expect(plans[0].apps.count == 3)
+    #expect(plans.allSatisfy { !$0.isOn })
+    #expect(plans.flatMap(\.domains).allSatisfy { Domain.normalize($0) == $0 })
+}
+
 @Test func challengeIsTwentyFiveCharacters() {
     #expect(KitsuState.makeChallenge().count == 25)
 }

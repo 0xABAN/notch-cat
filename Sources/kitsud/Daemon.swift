@@ -11,6 +11,8 @@ final class Daemon: NSObject, NSXPCListenerDelegate, KitsuDaemonXPC {
     private var timer: DispatchSourceTimer?
 
     func start() {
+        saveState()
+
         listener.delegate = self
         listener.resume()
 
@@ -120,7 +122,7 @@ final class Daemon: NSObject, NSXPCListenerDelegate, KitsuDaemonXPC {
     }
 
     private static func loadState() -> KitsuState {
-        guard let data = try? Data(contentsOf: KitsuPaths.stateURL) else { return KitsuState() }
+        guard let data = try? Data(contentsOf: KitsuPaths.stateURL) else { return KitsuState.defaults }
 
         return try! JSONDecoder().decode(KitsuState.self, from: data)
     }
