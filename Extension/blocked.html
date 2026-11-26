@@ -7,36 +7,28 @@
     html, body {
       height: 100%;
       margin: 0;
-      background: #000;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
-      -webkit-font-smoothing: antialiased;
     }
 
     body {
       display: grid;
       place-items: center;
-    }
-
-    .card {
-      width: 340px;
-      padding: 14px 28px 30px;
-      border-radius: 28px;
-      background: #8ba894;
+      background-color: #8ba894;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-blend-mode: overlay;
       color: #14181a;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+      -webkit-font-smoothing: antialiased;
       text-align: center;
     }
 
-    .handle {
-      width: 30px;
-      height: 4px;
-      margin: 0 auto 22px;
-      border-radius: 2px;
-      background: rgba(20, 24, 26, 0.16);
+    main {
+      max-width: 460px;
+      padding: 24px;
     }
 
     .mascot {
-      width: 72px;
-      height: 72px;
+      width: 148px;
+      height: 148px;
       transform-origin: bottom center;
       animation: tilt 1.4s ease-in-out infinite alternate;
     }
@@ -47,25 +39,25 @@
     }
 
     h1 {
-      margin: 8px 0 10px;
-      font-size: 26px;
-      font-weight: 650;
+      margin: 28px 0 12px;
+      font-size: 40px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
     }
 
     p {
       margin: 0;
-      font-size: 14px;
-      line-height: 1.45;
-      opacity: 0.7;
+      font-size: 17px;
+      line-height: 1.5;
+      opacity: 0.65;
     }
   </style>
 </head>
 <body>
-  <div class="card">
-    <div class="handle"></div>
+  <main>
     <img class="mascot" src="mascot.png" alt="Notch Cat">
     <h1>This site is blocked</h1>
     <p>A plan is on. It stays blocked until you turn that plan off from the notch.</p>
-  </div>
+  </main>
 </body>
 </html>
