@@ -21,8 +21,9 @@ launchctl bootout system/com.kitsu.daemon 2>/dev/null || true
 
 app=/Applications/Kitsu.app
 rm -rf "$app"
-mkdir -p "$app/Contents/MacOS"
+mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp Support/Info.plist "$app/Contents/"
+cp Support/mascot.png "$app/Contents/Resources/"
 cp "$bin/Kitsu" "$bin/kitsu-host" "$app/Contents/MacOS/"
 codesign --force --sign - "$app/Contents/MacOS/kitsu-host"
 codesign --force --sign - "$app"

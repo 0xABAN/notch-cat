@@ -90,9 +90,7 @@ private struct OpenContent: View {
                 .buttonStyle(ChromeButtonStyle())
             }
 
-            Text("Kitsu")
-                .font(.system(size: 16, weight: .bold))
-                .foregroundStyle(.white)
+            Mascot()
 
             Spacer(minLength: model.notchSize.width + 24)
 

@@ -34,10 +34,16 @@
       background: rgba(20, 24, 26, 0.16);
     }
 
-    .brand {
-      font-size: 13px;
-      font-weight: 600;
-      opacity: 0.6;
+    .mascot {
+      width: 72px;
+      height: 72px;
+      transform-origin: bottom center;
+      animation: tilt 1.4s ease-in-out infinite alternate;
+    }
+
+    @keyframes tilt {
+      from { transform: rotate(-6deg); }
+      to { transform: rotate(6deg); }
     }
 
     h1 {
@@ -57,7 +63,7 @@
 <body>
   <div class="card">
     <div class="handle"></div>
-    <div class="brand">Kitsu</div>
+    <img class="mascot" src="mascot.png" alt="Kitsu">
     <h1>This site is blocked</h1>
     <p>A plan is on. It stays blocked until you turn that plan off from the notch.</p>
   </div>

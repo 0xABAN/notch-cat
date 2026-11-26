@@ -6,6 +6,8 @@
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAw06GJ3DeFKu/djMgE3ugM5WVI3Rr2eLDgoCNpCZt1PNHMRq+CVqcDoDnxRekecIbAcmck6wNs71zRo9zxQM8WpMDCsiyI/+JaQMIIDBpV9/GZGSV20f0kkbYdmdxstyXe884u1EYrG2khBzFD0Y2e62AkuWs/fQr0qfBED8if4XgfPQpLxjFIqfM06HvIec0IoO33io3hm/MjghVVdLEgeTIfjrnFp1FTnuC161aBGg4ksNfrv28pilBI9ZoNyxwilS/u2cvADJNe6y88VqGqdT1e5t1GEkmK2rJwogvjzvqvxGQyrCmCSZcnCXVZ3weCx8JlsrKxGAaJHnMRzkmgQIDAQAB",
   "permissions": ["nativeMessaging", "declarativeNetRequest", "tabs"],
   "host_permissions": ["<all_urls>"],
+  "icons": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "action": { "default_icon": { "16": "icons/icon16.png", "32": "icons/icon32.png" } },
   "background": { "service_worker": "background.js" },
   "web_accessible_resources": [{ "resources": ["blocked.html"], "matches": ["<all_urls>"] }]
 }
