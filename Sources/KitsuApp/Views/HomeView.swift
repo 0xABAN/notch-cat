@@ -106,51 +106,25 @@ private struct PlanRow: View {
     @ObservedObject var store: PlanStore
     @ObservedObject var model: NotchModel
 
-    @State private var isConfirmingOn = false
-
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 10) {
-                Image(systemName: plan.isOn ? "lock.circle.fill" : "circle")
-                    .font(.system(size: 17))
-                    .opacity(plan.isOn ? 0.85 : 0.45)
+        HStack(spacing: 10) {
+            Image(systemName: plan.isOn ? "lock.circle.fill" : "circle")
+                .font(.system(size: 17))
+                .opacity(plan.isOn ? 0.85 : 0.45)
 
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(plan.name)
-                        .font(.system(size: 14, weight: .medium))
-                        .lineLimit(1)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(plan.name)
+                    .font(.system(size: 14, weight: .medium))
+                    .lineLimit(1)
 
-                    Text(summary)
-                        .font(.system(size: 12, weight: .medium))
-                        .opacity(0.6)
-                }
-
-                Spacer(minLength: 8)
-
-                controls
+                Text(summary)
+                    .font(.system(size: 12, weight: .medium))
+                    .opacity(0.6)
             }
 
-            if isConfirmingOn {
-                HStack(spacing: 8) {
-                    Text("Turning it off later takes 25 typed characters and a 10 minute wait.")
-                        .font(.system(size: 12, weight: .medium))
-                        .opacity(0.7)
+            Spacer(minLength: 8)
 
-                    Spacer(minLength: 8)
-
-                    Button("Cancel") {
-                        isConfirmingOn = false
-                    }
-                    .buttonStyle(PillButtonStyle(prominent: false))
-
-                    Button("Turn on") {
-                        isConfirmingOn = false
-                        Task { await store.send(.turnOn(plan.id)) }
-                    }
-                    .buttonStyle(PillButtonStyle())
-                }
-                .padding(.leading, 27)
-            }
+            controls
         }
         .padding(.vertical, 9)
         .contentShape(Rectangle())
@@ -181,17 +155,13 @@ private struct PlanRow: View {
                 Image(systemName: "lock.open.fill")
             }
             .buttonStyle(CircleButtonStyle())
-            .help("Turn off")
-        } else if !isConfirmingOn {
+        } else {
             Button {
-                withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) {
-                    isConfirmingOn = true
-                }
+                Task { await store.send(.turnOn(plan.id)) }
             } label: {
                 Image(systemName: "play.fill")
             }
             .buttonStyle(CircleButtonStyle())
-            .help("Turn on")
         }
     }
 
