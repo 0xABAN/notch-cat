@@ -5,6 +5,8 @@ struct HomeView: View {
     @ObservedObject var store: PlanStore
     @ObservedObject var model: NotchModel
 
+    @State private var isHovered = false
+
     var body: some View {
         HStack(spacing: 10) {
             PlansCard(store: store, model: model)
@@ -55,10 +57,12 @@ private struct PlansCard: View {
 
                                 if plan.id != store.state.plans.last?.id {
                                     DottedDivider()
+                                        .padding(.horizontal, 8)
                                 }
                             }
                         }
                     }
+                    .padding(.horizontal, -8)
                 }
             }
             .padding(.horizontal, 16)
@@ -89,6 +93,8 @@ private struct PlanRow: View {
     @ObservedObject var store: PlanStore
     @ObservedObject var model: NotchModel
 
+    @State private var isHovered = false
+
     var body: some View {
         HStack(spacing: 10) {
             Image(systemName: plan.isOn ? "lock.circle.fill" : "circle")
@@ -115,7 +121,12 @@ private struct PlanRow: View {
             controls
         }
         .padding(.vertical, 9)
+        .padding(.horizontal, 8)
+        .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.ink.opacity(isHovered ? 0.07 : 0)))
         .contentShape(Rectangle())
+        .onHover { hovering in
+            withAnimation(.easeOut(duration: 0.15)) { isHovered = hovering }
+        }
         .onTapGesture { model.go(.edit(plan.id)) }
     }
 
