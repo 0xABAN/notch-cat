@@ -2,6 +2,7 @@ import SwiftUI
 
 enum Theme {
     static let plansCard = Color(hex: 0x8BA894)
+    static let notesCard = Color(hex: 0xA39D63)
     static let todayCard = Color(hex: 0x9D96B4)
     static let ink = Color(hex: 0x14181A)
     static let chrome = Color(hex: 0x191919)

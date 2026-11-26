@@ -9,8 +9,11 @@ struct HomeView: View {
         HStack(spacing: 10) {
             PlansCard(store: store, model: model)
 
-            TodayCard(focus: store.state.focus)
+            NotepadCard()
                 .frame(width: 236)
+
+            TodayCard(focus: store.state.focus)
+                .frame(width: 196)
         }
     }
 }
