@@ -33,32 +33,36 @@ struct PlanEditor: View {
 
                     Spacer()
 
-                    if !plan.isOn && isConfirmingDelete {
-                        HStack(spacing: 8) {
-                            Text("Delete this plan?")
-                                .font(.system(size: 12, weight: .medium))
-                                .opacity(0.7)
-
-                            Button("Cancel") {
-                                setConfirmingDelete(false)
-                            }
-                            .buttonStyle(CompactButtonStyle())
-
-                            Button("Delete") {
-                                Task { await store.send(.deletePlan(plan.id)) }
-                            }
-                            .buttonStyle(CompactButtonStyle())
-                            .foregroundStyle(Color(hex: 0x8A1F1F))
-                        }
-                        .transition(.move(edge: .trailing).combined(with: .opacity))
-                    } else if !plan.isOn {
+                    if !plan.isOn {
                         Button {
-                            setConfirmingDelete(true)
+                            if isConfirmingDelete {
+                                Task { await store.send(.deletePlan(plan.id)) }
+                            } else {
+                                setConfirmingDelete(true)
+                            }
                         } label: {
-                            Image(systemName: "trash")
+                            HStack(spacing: 6) {
+                                Image(systemName: "trash")
+
+                                if isConfirmingDelete {
+                                    Text("Delete")
+                                        .transition(.opacity)
+                                }
+                            }
+                            .font(.system(size: 12, weight: .semibold))
+                            .foregroundStyle(isConfirmingDelete ? Color.white : Theme.ink)
+                            .padding(.horizontal, 10)
+                            .frame(height: 26)
+                            .background(Capsule().fill(isConfirmingDelete ? Color(hex: 0xA33A32) : Theme.ink.opacity(0.1)))
+                            .contentShape(Capsule())
                         }
-                        .buttonStyle(CompactButtonStyle())
-                        .transition(.opacity)
+                        .buttonStyle(.plain)
+                        .task(id: isConfirmingDelete) {
+                            guard isConfirmingDelete else { return }
+
+                            guard (try? await Task.sleep(for: .seconds(3))) != nil else { return }
+                            setConfirmingDelete(false)
+                        }
                     }
                 }
                 .frame(height: 30)
