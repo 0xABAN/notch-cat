@@ -22,10 +22,14 @@ final class FirstClickHostingView<Content: View>: NSHostingView<Content> {
 
 @MainActor
 final class NotchController {
+    private static let closeDistance: CGFloat = 150
+
     private let model = NotchModel()
     private let store: PlanStore
     private let panel = NotchPanel()
     private var outsideClickMonitor: Any?
+    private var pointerTimer: Timer?
+    private var pointerHasEntered = false
 
     init(store: PlanStore) {
         self.store = store
@@ -64,6 +68,11 @@ final class NotchController {
             MainActor.assumeIsolated { self?.close() }
         }
 
+        pointerHasEntered = false
+        pointerTimer = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.closeIfPointerWandered() }
+        }
+
         Task { await store.refresh() }
     }
 
@@ -75,6 +84,9 @@ final class NotchController {
         }
         outsideClickMonitor = nil
 
+        pointerTimer?.invalidate()
+        pointerTimer = nil
+
         panel.resignKey()
 
         withAnimation(.spring(response: 0.34, dampingFraction: 0.9)) {
@@ -84,6 +96,21 @@ final class NotchController {
 
             self.model.route = .plans
             self.placePanel(open: false)
+        }
+    }
+
+    private func closeIfPointerWandered() {
+        let pointer = NSEvent.mouseLocation
+
+        if panel.frame.contains(pointer) {
+            pointerHasEntered = true
+            return
+        }
+
+        let farAway = !panel.frame.insetBy(dx: -Self.closeDistance, dy: -Self.closeDistance).contains(pointer)
+
+        if pointerHasEntered && farAway {
+            close()
         }
     }
 
