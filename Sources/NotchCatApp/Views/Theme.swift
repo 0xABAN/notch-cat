@@ -115,12 +115,30 @@ struct CompactButtonStyle: ButtonStyle {
 
 struct CircleButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.system(size: 14, weight: .semibold))
-            .foregroundStyle(.white)
-            .frame(width: 36, height: 36)
-            .background(Circle().fill(Color.black.opacity(configuration.isPressed ? 0.42 : 0.3)))
-            .contentShape(Circle())
+        CircleButton(configuration: configuration)
+    }
+
+    private struct CircleButton: View {
+        let configuration: Configuration
+
+        @State private var isHovered = false
+
+        private var fill: Double {
+            configuration.isPressed ? 0.55 : isHovered ? 0.45 : 0.3
+        }
+
+        var body: some View {
+            configuration.label
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(.white)
+                .frame(width: 36, height: 36)
+                .background(Circle().fill(Color.black.opacity(fill)))
+                .scaleEffect(isHovered ? 1.08 : 1)
+                .contentShape(Circle())
+                .onHover { hovering in
+                    withAnimation(.easeOut(duration: 0.15)) { isHovered = hovering }
+                }
+        }
     }
 }
 
