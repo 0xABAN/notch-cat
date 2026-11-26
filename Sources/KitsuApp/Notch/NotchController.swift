@@ -55,7 +55,7 @@ final class NotchController {
     }
 
     func open() {
-        guard !model.isOpen else { return }
+        guard !model.isOpen, outsideClickMonitor == nil else { return }
 
         layout()
         placePanel(open: true)
@@ -66,8 +66,12 @@ final class NotchController {
             panel.makeFirstResponder(nil)
         }
 
-        withAnimation(.spring(response: 0.42, dampingFraction: 0.78)) {
-            model.isOpen = true
+        panel.contentView?.layoutSubtreeIfNeeded()
+
+        DispatchQueue.main.async { [model] in
+            withAnimation(.spring(response: 0.42, dampingFraction: 0.78)) {
+                model.isOpen = true
+            }
         }
 
         outsideClickMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
