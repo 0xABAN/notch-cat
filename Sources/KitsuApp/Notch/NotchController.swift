@@ -48,6 +48,10 @@ final class NotchController {
         panel.orderFrontRegardless()
         panel.makeKey()
 
+        DispatchQueue.main.async { [panel] in
+            panel.makeFirstResponder(nil)
+        }
+
         withAnimation(.spring(response: 0.42, dampingFraction: 0.78)) {
             model.isOpen = true
         }
