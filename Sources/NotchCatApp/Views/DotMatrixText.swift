@@ -34,10 +34,12 @@ struct DotMatrixText: View {
             for character in text {
                 guard let rows = Self.glyphs[character] else { continue }
 
+                let ink: GraphicsContext.Shading = .color(character == "0" ? Color.black.opacity(0.45) : .black)
+
                 for (row, bits) in rows.enumerated() {
                     for (column, bit) in bits.enumerated() where bit == "1" {
                         let rect = CGRect(x: x + CGFloat(column) * pitch, y: CGFloat(row) * pitch, width: dot, height: dot)
-                        context.fill(Path(ellipseIn: rect), with: .foreground)
+                        context.fill(Path(ellipseIn: rect), with: ink)
                     }
                 }
 
