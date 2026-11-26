@@ -30,6 +30,8 @@ final class NotchController {
     private var outsideClickMonitor: Any?
     private var pointerTimer: Timer?
     private var pointerHasEntered = false
+    private var hoverTicks = 0
+    private var hoverArmed = true
 
     init(store: PlanStore) {
         self.store = store
@@ -42,6 +44,10 @@ final class NotchController {
         }
 
         layout()
+
+        pointerTimer = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.trackPointer() }
+        }
     }
 
     func toggle() {
@@ -69,9 +75,6 @@ final class NotchController {
         }
 
         pointerHasEntered = false
-        pointerTimer = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { [weak self] _ in
-            MainActor.assumeIsolated { self?.closeIfPointerWandered() }
-        }
 
         Task { await store.refresh() }
     }
@@ -84,8 +87,7 @@ final class NotchController {
         }
         outsideClickMonitor = nil
 
-        pointerTimer?.invalidate()
-        pointerTimer = nil
+        hoverArmed = false
 
         panel.resignKey()
 
@@ -99,9 +101,38 @@ final class NotchController {
         }
     }
 
-    private func closeIfPointerWandered() {
+    private func trackPointer() {
         let pointer = NSEvent.mouseLocation
+        model.isOpen ? closeIfPointerWandered(pointer) : openIfHoveringNotch(pointer)
+    }
 
+    private func openIfHoveringNotch(_ pointer: NSPoint) {
+        guard model.hasNotch, let screen else { return }
+
+        let notch = CGRect(
+            x: screen.frame.midX - model.notchSize.width / 2,
+            y: screen.frame.maxY - model.notchSize.height,
+            width: model.notchSize.width,
+            height: model.notchSize.height + 1
+        )
+
+        guard notch.contains(pointer) else {
+            hoverArmed = true
+            hoverTicks = 0
+            return
+        }
+
+        guard hoverArmed else { return }
+
+        hoverTicks += 1
+
+        if hoverTicks >= 2 {
+            hoverTicks = 0
+            open()
+        }
+    }
+
+    private func closeIfPointerWandered(_ pointer: NSPoint) {
         if panel.frame.contains(pointer) {
             pointerHasEntered = true
             return
