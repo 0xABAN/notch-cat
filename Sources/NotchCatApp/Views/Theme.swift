@@ -86,71 +86,88 @@ struct DottedDivider: View {
     }
 }
 
+struct HoverReader<Content: View>: View {
+    @ViewBuilder let content: (Bool) -> Content
+
+    @State private var isHovered = false
+
+    var body: some View {
+        content(isHovered)
+            .onHover { hovering in
+                withAnimation(.easeOut(duration: 0.15)) { isHovered = hovering }
+            }
+    }
+}
+
 struct PillButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.system(size: 14, weight: .semibold))
-            .lineLimit(1)
-            .fixedSize()
-            .foregroundStyle(Theme.ink)
-            .padding(.horizontal, 16)
-            .frame(height: 36)
-            .background(Capsule().fill(Theme.ink.opacity(configuration.isPressed ? 0.16 : 0.09)))
-            .contentShape(Capsule())
+        HoverReader { isHovered in
+            configuration.label
+                .font(.system(size: 14, weight: .semibold))
+                .lineLimit(1)
+                .fixedSize()
+                .foregroundStyle(Theme.ink)
+                .padding(.horizontal, 16)
+                .frame(height: 36)
+                .background(Capsule().fill(Theme.ink.opacity(configuration.isPressed ? 0.2 : isHovered ? 0.15 : 0.09)))
+                .contentShape(Capsule())
+        }
     }
 }
 
 struct CompactButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.system(size: 12, weight: .semibold))
-            .lineLimit(1)
-            .fixedSize()
-            .padding(.horizontal, 10)
-            .frame(height: 26)
-            .background(Capsule().fill(Theme.ink.opacity(configuration.isPressed ? 0.18 : 0.1)))
-            .contentShape(Capsule())
+        HoverReader { isHovered in
+            configuration.label
+                .font(.system(size: 12, weight: .semibold))
+                .lineLimit(1)
+                .fixedSize()
+                .padding(.horizontal, 10)
+                .frame(height: 26)
+                .background(Capsule().fill(Theme.ink.opacity(configuration.isPressed ? 0.22 : isHovered ? 0.17 : 0.1)))
+                .contentShape(Capsule())
+        }
     }
 }
 
 struct CircleButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
-        CircleButton(configuration: configuration)
-    }
-
-    private struct CircleButton: View {
-        let configuration: Configuration
-
-        @State private var isHovered = false
-
-        private var fill: Double {
-            configuration.isPressed ? 0.55 : isHovered ? 0.45 : 0.3
-        }
-
-        var body: some View {
+        HoverReader { isHovered in
             configuration.label
                 .font(.system(size: 14, weight: .semibold))
                 .foregroundStyle(.white)
                 .frame(width: 36, height: 36)
-                .background(Circle().fill(Color.black.opacity(fill)))
+                .background(Circle().fill(Color.black.opacity(configuration.isPressed ? 0.55 : isHovered ? 0.45 : 0.3)))
                 .scaleEffect(isHovered ? 1.08 : 1)
                 .contentShape(Circle())
-                .onHover { hovering in
-                    withAnimation(.easeOut(duration: 0.15)) { isHovered = hovering }
-                }
         }
     }
 }
 
 struct ChromeButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.system(size: 13, weight: .medium))
-            .foregroundStyle(.white.opacity(configuration.isPressed ? 0.6 : 0.9))
-            .padding(.horizontal, 11)
-            .frame(height: 26)
-            .background(Capsule().fill(configuration.isPressed ? Theme.chromeSelected : Theme.chrome))
-            .contentShape(Capsule())
+        HoverReader { isHovered in
+            configuration.label
+                .font(.system(size: 13, weight: .medium))
+                .foregroundStyle(.white.opacity(configuration.isPressed ? 0.6 : isHovered ? 1 : 0.85))
+                .padding(.horizontal, 11)
+                .frame(height: 26)
+                .background(Capsule().fill(configuration.isPressed || isHovered ? Theme.chromeSelected : Theme.chrome))
+                .contentShape(Capsule())
+        }
+    }
+}
+
+struct IconButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HoverReader { isHovered in
+            configuration.label
+                .font(.system(size: 10, weight: .bold))
+                .frame(width: 20, height: 20)
+                .background(Circle().fill(Theme.ink.opacity(isHovered ? 0.1 : 0)))
+                .opacity(configuration.isPressed ? 1 : isHovered ? 0.85 : 0.55)
+                .contentShape(Circle())
+        }
     }
 }
 

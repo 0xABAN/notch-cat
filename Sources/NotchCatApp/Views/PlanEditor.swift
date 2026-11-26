@@ -41,20 +41,22 @@ struct PlanEditor: View {
                                 setConfirmingDelete(true)
                             }
                         } label: {
-                            HStack(spacing: 6) {
-                                Image(systemName: "trash")
+                            HoverReader { isHovered in
+                                HStack(spacing: 6) {
+                                    Image(systemName: "trash")
 
-                                if isConfirmingDelete {
-                                    Text("Delete")
-                                        .transition(.opacity)
+                                    if isConfirmingDelete {
+                                        Text("Delete")
+                                            .transition(.opacity)
+                                    }
                                 }
+                                .font(.system(size: 12, weight: .semibold))
+                                .foregroundStyle(isConfirmingDelete ? Color.white : Theme.ink)
+                                .padding(.horizontal, 10)
+                                .frame(height: 26)
+                                .background(Capsule().fill(deleteFill(isHovered: isHovered)))
+                                .contentShape(Capsule())
                             }
-                            .font(.system(size: 12, weight: .semibold))
-                            .foregroundStyle(isConfirmingDelete ? Color.white : Theme.ink)
-                            .padding(.horizontal, 10)
-                            .frame(height: 26)
-                            .background(Capsule().fill(isConfirmingDelete ? Color(hex: 0xA33A32) : Theme.ink.opacity(0.1)))
-                            .contentShape(Capsule())
                         }
                         .buttonStyle(.plain)
                         .task(id: isConfirmingDelete) {
@@ -138,6 +140,14 @@ struct PlanEditor: View {
             }
         }
         .frame(maxWidth: .infinity)
+    }
+
+    private func deleteFill(isHovered: Bool) -> Color {
+        if isConfirmingDelete {
+            return Color(hex: isHovered ? 0x8E2F28 : 0xA33A32)
+        }
+
+        return Theme.ink.opacity(isHovered ? 0.17 : 0.1)
     }
 
     private func setConfirmingDelete(_ confirming: Bool) {
@@ -238,23 +248,15 @@ private struct TargetRow: View {
             if let action {
                 Button(action: action) {
                     Image(systemName: actionImage)
-                        .font(.system(size: 10, weight: .bold))
-                        .frame(width: 20, height: 20)
-                        .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
-                .opacity(0.55)
+                .buttonStyle(IconButtonStyle())
             } else {
                 Button {
                     withAnimation(.linear(duration: 0.5)) { lockShakes += 1 }
                 } label: {
                     Image(systemName: "lock.fill")
-                        .font(.system(size: 10, weight: .bold))
-                        .frame(width: 20, height: 20)
-                        .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
-                .opacity(0.55)
+                .buttonStyle(IconButtonStyle())
                 .modifier(TiltEffect(animatableData: lockShakes))
             }
         }
