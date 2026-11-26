@@ -34,7 +34,7 @@ struct DotMatrixText: View {
             for character in text {
                 guard let rows = Self.glyphs[character] else { continue }
 
-                let ink: GraphicsContext.Shading = .color(character == "0" ? Color.black.opacity(0.45) : .black)
+                let ink: GraphicsContext.Shading = .color(character == "0" ? Color.black.opacity(0.7) : .black)
 
                 for (row, bits) in rows.enumerated() {
                     for (column, bit) in bits.enumerated() where bit == "1" {
