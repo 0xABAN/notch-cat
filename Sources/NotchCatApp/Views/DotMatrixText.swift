@@ -2,8 +2,9 @@ import SwiftUI
 
 struct DotMatrixText: View {
     let text: String
-    var dot: CGFloat = 4
-    var gap: CGFloat = 2
+
+    private let dot: CGFloat = 4
+    private let gap: CGFloat = 2
 
     private static let glyphs: [Character: [String]] = [
         "0": ["01110", "10001", "10011", "10101", "11001", "10001", "01110"],

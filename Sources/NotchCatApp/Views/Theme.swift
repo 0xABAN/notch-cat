@@ -87,17 +87,15 @@ struct DottedDivider: View {
 }
 
 struct PillButtonStyle: ButtonStyle {
-    var prominent = true
-
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.system(size: 14, weight: .semibold))
             .lineLimit(1)
             .fixedSize()
-            .foregroundStyle(prominent ? Color.white : Theme.ink)
+            .foregroundStyle(Theme.ink)
             .padding(.horizontal, 16)
             .frame(height: 36)
-            .background(Capsule().fill(prominent ? Color.black.opacity(configuration.isPressed ? 0.42 : 0.3) : Theme.ink.opacity(configuration.isPressed ? 0.16 : 0.09)))
+            .background(Capsule().fill(Theme.ink.opacity(configuration.isPressed ? 0.16 : 0.09)))
             .contentShape(Capsule())
     }
 }

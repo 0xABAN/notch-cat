@@ -41,7 +41,7 @@ struct StopChallenge: View {
                 Button("Never mind") {
                     model.go(.plans)
                 }
-                .buttonStyle(PillButtonStyle(prominent: false))
+                .buttonStyle(PillButtonStyle())
             }
             .padding(.top, 6)
             .frame(maxWidth: .infinity)

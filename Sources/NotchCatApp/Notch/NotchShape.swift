@@ -1,19 +1,15 @@
 import SwiftUI
 
 struct NotchShape: Shape {
-    var earRadius: CGFloat
     var bottomRadius: CGFloat
 
-    var animatableData: AnimatablePair<CGFloat, CGFloat> {
-        get { AnimatablePair(earRadius, bottomRadius) }
-        set {
-            earRadius = newValue.first
-            bottomRadius = newValue.second
-        }
+    var animatableData: CGFloat {
+        get { bottomRadius }
+        set { bottomRadius = newValue }
     }
 
     func path(in rect: CGRect) -> Path {
-        let ear = earRadius
+        let ear = NotchModel.earRadius
         let bottom = min(bottomRadius, rect.height - ear, (rect.width - ear * 2) / 2)
 
         var path = Path()

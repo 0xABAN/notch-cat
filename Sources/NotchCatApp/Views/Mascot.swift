@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct Mascot: View {
-    var size: CGFloat = 26
+    private let size: CGFloat = 26
 
     @State private var isTilted = false
 

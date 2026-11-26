@@ -20,12 +20,12 @@ public struct Plan: Codable, Identifiable, Equatable, Sendable {
     public var isOn: Bool
     public var stopsAt: Date?
 
-    public init(id: UUID = UUID(), name: String, domains: [String] = [], apps: [BlockedApp] = [], isOn: Bool = false, stopsAt: Date? = nil) {
-        self.id = id
+    public init(name: String, domains: [String] = [], apps: [BlockedApp] = []) {
+        self.id = UUID()
         self.name = name
         self.domains = domains
         self.apps = apps
-        self.isOn = isOn
-        self.stopsAt = stopsAt
+        self.isOn = false
+        self.stopsAt = nil
     }
 }

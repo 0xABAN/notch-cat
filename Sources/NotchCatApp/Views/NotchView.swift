@@ -14,7 +14,7 @@ struct NotchView: View {
 
     var body: some View {
         ZStack(alignment: .top) {
-            NotchShape(earRadius: NotchModel.earRadius, bottomRadius: model.isOpen ? 30 : 10)
+            NotchShape(bottomRadius: model.isOpen ? 30 : 10)
                 .fill(Color.black)
                 .frame(width: bodySize.width + NotchModel.earRadius * 2, height: bodySize.height)
                 .onTapGesture {
