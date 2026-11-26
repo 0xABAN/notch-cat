@@ -39,6 +39,17 @@ private struct PlansCard: View {
                             .padding(.vertical, 3)
                             .background(Capsule().fill(Theme.ink.opacity(0.1)))
                     }
+
+                    Button(action: createPlan) {
+                        Label("New plan", systemImage: "plus")
+                            .font(.system(size: 12, weight: .semibold))
+                            .padding(.horizontal, 10)
+                            .frame(height: 26)
+                            .background(Capsule().fill(Theme.ink.opacity(0.1)))
+                            .contentShape(Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(!store.isReachable)
                 }
 
                 if !store.isReachable || store.state.plans.isEmpty {
@@ -67,6 +78,21 @@ private struct PlansCard: View {
             .padding(.horizontal, 16)
             .padding(.top, 6)
             .padding(.bottom, 12)
+        }
+    }
+}
+
+private extension PlansCard {
+    func createPlan() {
+        Task {
+            let existing = Set(store.state.plans.map(\.id))
+
+            guard
+                let response = await store.send(.createPlan(name: "New plan")),
+                let created = response.state.plans.first(where: { !existing.contains($0.id) })
+            else { return }
+
+            model.go(.edit(created.id))
         }
     }
 }

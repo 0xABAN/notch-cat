@@ -96,13 +96,6 @@ private struct OpenContent: View {
 
             Spacer(minLength: model.notchSize.width + 24)
 
-            if model.route == .plans {
-                Button(action: createPlan) {
-                    Label("New plan", systemImage: "plus")
-                }
-                .buttonStyle(ChromeButtonStyle())
-            }
-
             if !store.anyPlanOn {
                 Button {
                     NSApp.terminate(nil)
@@ -139,19 +132,6 @@ private struct OpenContent: View {
             } else {
                 Color.clear.onAppear { model.go(.plans) }
             }
-        }
-    }
-
-    private func createPlan() {
-        Task {
-            let existing = Set(store.state.plans.map(\.id))
-
-            guard
-                let response = await store.send(.createPlan(name: "New plan")),
-                let created = response.state.plans.first(where: { !existing.contains($0.id) })
-            else { return }
-
-            model.go(.edit(created.id))
         }
     }
 }
