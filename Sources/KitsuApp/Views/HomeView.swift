@@ -192,7 +192,7 @@ private struct TodayCard: View {
                 Spacer()
 
                 TimelineView(.periodic(from: .now, by: 1)) { context in
-                    DotMatrixText(text: clock(focus.total(at: context.date)), dot: 3.2, gap: 1.6)
+                    DotMatrixText(text: clock(focus.total(at: context.date)))
                 }
 
                 Text(focus.runningSince == nil ? "blocked today" : "blocking now")
@@ -207,7 +207,7 @@ private struct TodayCard: View {
     }
 
     private func clock(_ interval: TimeInterval) -> String {
-        let seconds = Int(interval)
-        return String(format: "%02d:%02d:%02d", seconds / 3600, seconds / 60 % 60, seconds % 60)
+        let minutes = Int(interval) / 60
+        return String(format: "%d:%02d", minutes / 60, minutes % 60)
     }
 }
