@@ -1,0 +1,7 @@
+{
+  "name": "com.kitsu.host",
+  "description": "Kitsu",
+  "path": "/Applications/Kitsu.app/Contents/MacOS/kitsu-host",
+  "type": "stdio",
+  "allowed_origins": ["chrome-extension://enbgnjplldlooopkpaihfgakaamocjll/"]
+}
