@@ -3,7 +3,6 @@ import SwiftUI
 
 struct PlanEditor: View {
     let plan: Plan
-    let color: Color
 
     @ObservedObject var store: PlanStore
 
@@ -22,7 +21,7 @@ struct PlanEditor: View {
     }
 
     var body: some View {
-        Card(color: color) {
+        Card(color: Theme.plansCard) {
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
                     TextField("", text: $name, prompt: Text("Plan name").foregroundStyle(Theme.ink.opacity(0.4)))

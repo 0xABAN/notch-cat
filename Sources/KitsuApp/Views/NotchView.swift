@@ -124,26 +124,22 @@ private struct OpenContent: View {
     private var route: some View {
         switch model.route {
         case .plans:
-            PlansRow(store: store, model: model)
+            HomeView(store: store, model: model)
 
         case .edit(let id):
             if let plan = store.plan(id) {
-                PlanEditor(plan: plan, color: color(of: id), store: store)
+                PlanEditor(plan: plan, store: store)
             } else {
                 Color.clear.onAppear { model.go(.plans) }
             }
 
         case .stop(let id):
             if let plan = store.plan(id) {
-                StopChallenge(plan: plan, color: color(of: id), store: store, model: model)
+                StopChallenge(plan: plan, store: store, model: model)
             } else {
                 Color.clear.onAppear { model.go(.plans) }
             }
         }
-    }
-
-    private func color(of id: UUID) -> Color {
-        Theme.color(at: store.state.plans.firstIndex { $0.id == id } ?? 0)
     }
 
     private func createPlan() {

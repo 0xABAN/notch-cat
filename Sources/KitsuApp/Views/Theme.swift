@@ -1,21 +1,11 @@
 import SwiftUI
 
 enum Theme {
-    static let cardColors: [Color] = [
-        Color(hex: 0x8BA894),
-        Color(hex: 0xA39D63),
-        Color(hex: 0x8099AE),
-        Color(hex: 0xB58E86),
-    ]
-
+    static let plansCard = Color(hex: 0x8BA894)
     static let todayCard = Color(hex: 0x9D96B4)
     static let ink = Color(hex: 0x14181A)
     static let chrome = Color(hex: 0x191919)
     static let chromeSelected = Color(hex: 0x2C2C2E)
-
-    static func color(at index: Int) -> Color {
-        cardColors[index % cardColors.count]
-    }
 
     static let grain: Image = {
         let side = 160

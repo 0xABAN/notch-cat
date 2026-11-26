@@ -3,7 +3,6 @@ import SwiftUI
 
 struct StopChallenge: View {
     let plan: Plan
-    let color: Color
 
     @ObservedObject var store: PlanStore
     @ObservedObject var model: NotchModel
@@ -14,7 +13,7 @@ struct StopChallenge: View {
     @FocusState private var isFocused: Bool
 
     var body: some View {
-        Card(color: color) {
+        Card(color: Theme.plansCard) {
             VStack(spacing: 16) {
                 VStack(spacing: 5) {
                     Text("Turn off \(plan.name)?")
