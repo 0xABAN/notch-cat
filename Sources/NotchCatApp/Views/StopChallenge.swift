@@ -15,15 +15,8 @@ struct StopChallenge: View {
     var body: some View {
         Card(color: Theme.plansCard) {
             VStack(spacing: 16) {
-                VStack(spacing: 5) {
-                    Text("Turn off \(plan.name)?")
-                        .font(.system(size: 20, weight: .semibold))
-
-                    Text("Type these characters exactly. One mistake and you get new ones.\nThen Notch Cat keeps blocking for 10 more minutes.")
-                        .font(.system(size: 12, weight: .medium))
-                        .multilineTextAlignment(.center)
-                        .opacity(0.65)
-                }
+                Text("Turn off \(plan.name)?")
+                    .font(.system(size: 20, weight: .semibold))
 
                 Text(styledChallenge)
                     .font(.system(size: 22, weight: .medium, design: .monospaced))
