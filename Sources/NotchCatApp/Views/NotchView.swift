@@ -13,10 +13,11 @@ struct NotchView: View {
     }
 
     var body: some View {
+        let shape = NotchShape(bottomRadius: model.isOpen ? 30 : 10)
+
         ZStack(alignment: .top) {
-            NotchShape(bottomRadius: model.isOpen ? 30 : 10)
+            shape
                 .fill(Color.black)
-                .frame(width: bodySize.width + NotchModel.earRadius * 2, height: bodySize.height)
                 .onTapGesture {
                     if !model.isOpen {
                         onOpen()
@@ -28,10 +29,12 @@ struct NotchView: View {
                     .frame(width: NotchModel.openSize.width, height: NotchModel.openSize.height)
                     .transition(.asymmetric(
                         insertion: .opacity.combined(with: .scale(scale: 0.96, anchor: .top)).animation(.easeOut(duration: 0.25).delay(0.08)),
-                        removal: .opacity.animation(.easeIn(duration: 0.1))
+                        removal: .opacity.combined(with: .scale(scale: 0.96, anchor: .top)).animation(.easeIn(duration: 0.18))
                     ))
             }
         }
+        .frame(width: bodySize.width + NotchModel.earRadius * 2, height: bodySize.height, alignment: .top)
+        .clipShape(shape)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .onExitCommand(perform: onClose)
     }
