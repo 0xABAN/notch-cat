@@ -15,6 +15,16 @@ public struct FocusTally: Codable, Equatable, Sendable {
         return banked + max(running, 0)
     }
 
+    public mutating func bank(awakeUntil: Date?, resumeAt now: Date) {
+        guard let start = runningSince else { return }
+
+        if let awakeUntil {
+            seconds += max(awakeUntil.timeIntervalSince(start), 0)
+        }
+
+        runningSince = now
+    }
+
     public mutating func update(anyPlanOn: Bool, now: Date, calendar: Calendar = .current) {
         let today = calendar.startOfDay(for: now)
 

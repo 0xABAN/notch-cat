@@ -117,3 +117,15 @@ import Testing
     tally.update(anyPlanOn: false, now: midnight.addingTimeInterval(86400 + 300), calendar: calendar)
     #expect(tally.total(at: midnight.addingTimeInterval(86400 + 900), calendar: calendar) == 300)
 }
+
+@Test func focusTallySkipsTimeAsleep() {
+    let start = Calendar.current.startOfDay(for: Date()).addingTimeInterval(3600)
+    var tally = FocusTally()
+    tally.update(anyPlanOn: true, now: start)
+
+    tally.bank(awakeUntil: start.addingTimeInterval(600), resumeAt: start.addingTimeInterval(4200))
+    #expect(tally.total(at: start.addingTimeInterval(4500)) == 900)
+
+    tally.bank(awakeUntil: nil, resumeAt: start.addingTimeInterval(9000))
+    #expect(tally.total(at: start.addingTimeInterval(9060)) == 660)
+}

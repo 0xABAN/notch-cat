@@ -9,6 +9,8 @@ final class Daemon: NSObject, NSXPCListenerDelegate, KitsuDaemonXPC {
     private var state = Daemon.loadState()
     private var challenges: [UUID: String] = [:]
     private var timer: DispatchSourceTimer?
+    private var lastTick: Date?
+    private var lastSave = Date.distantPast
 
     func start() {
         saveState()
@@ -93,13 +95,22 @@ final class Daemon: NSObject, NSXPCListenerDelegate, KitsuDaemonXPC {
         let now = Date()
 
         _ = state.finishStops(now: now)
-        state.updateFocus(now: now)
+        tallyFocus(now: now)
 
-        if state != before {
+        if state.plans != before.plans || now.timeIntervalSince(lastSave) >= 60 {
             saveState()
         }
 
         enforce()
+    }
+
+    private func tallyFocus(now: Date) {
+        let wasAwake = lastTick.map { now.timeIntervalSince($0) < 5 } ?? false
+
+        state.focus.bank(awakeUntil: wasAwake ? now : lastTick, resumeAt: now)
+        state.updateFocus(now: now)
+
+        lastTick = now
     }
 
     private func enforce() {
@@ -127,6 +138,7 @@ final class Daemon: NSObject, NSXPCListenerDelegate, KitsuDaemonXPC {
         let url = KitsuPaths.stateURL
         try! FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
         try! JSONEncoder().encode(state).write(to: url, options: .atomic)
+        lastSave = Date()
     }
 
     private static func loadState() -> KitsuState {
