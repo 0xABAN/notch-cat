@@ -191,7 +191,7 @@ private struct TodayCard: View {
 
                 Spacer()
 
-                TimelineView(.periodic(from: .now, by: 1)) { context in
+                TimelineView(.periodic(from: lastMinuteMark, by: 60)) { context in
                     DotMatrixText(text: clock(focus.total(at: context.date)))
                 }
 
@@ -204,6 +204,11 @@ private struct TodayCard: View {
             }
             .frame(maxWidth: .infinity)
         }
+    }
+
+    private var lastMinuteMark: Date {
+        let now = Date()
+        return now.addingTimeInterval(-focus.total(at: now).truncatingRemainder(dividingBy: 60))
     }
 
     private func clock(_ interval: TimeInterval) -> String {
