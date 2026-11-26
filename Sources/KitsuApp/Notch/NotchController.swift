@@ -1,0 +1,121 @@
+import AppKit
+import SwiftUI
+
+final class NotchPanel: NSPanel {
+    init() {
+        super.init(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+
+        level = .mainMenu + 3
+        collectionBehavior = [.canJoinAllSpaces, .stationary, .fullScreenAuxiliary, .ignoresCycle]
+        backgroundColor = .clear
+        isOpaque = false
+        hasShadow = false
+        isMovable = false
+    }
+
+    override var canBecomeKey: Bool { true }
+}
+
+@MainActor
+final class NotchController {
+    private let model = NotchModel()
+    private let store: PlanStore
+    private let panel = NotchPanel()
+    private var outsideClickMonitor: Any?
+
+    init(store: PlanStore) {
+        self.store = store
+
+        let root = NotchView(model: model, store: store, onOpen: { [weak self] in self?.open() }, onClose: { [weak self] in self?.close() })
+        panel.contentView = NSHostingView(rootView: root)
+
+        NotificationCenter.default.addObserver(forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.layout() }
+        }
+
+        layout()
+    }
+
+    func toggle() {
+        model.isOpen ? close() : open()
+    }
+
+    func open() {
+        guard !model.isOpen else { return }
+
+        layout()
+        placePanel(open: true)
+        panel.orderFrontRegardless()
+        panel.makeKey()
+
+        withAnimation(.spring(response: 0.42, dampingFraction: 0.78)) {
+            model.isOpen = true
+        }
+
+        outsideClickMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
+            MainActor.assumeIsolated { self?.close() }
+        }
+
+        Task { await store.refresh() }
+    }
+
+    func close() {
+        guard model.isOpen else { return }
+
+        if let outsideClickMonitor {
+            NSEvent.removeMonitor(outsideClickMonitor)
+        }
+        outsideClickMonitor = nil
+
+        panel.resignKey()
+
+        withAnimation(.spring(response: 0.34, dampingFraction: 0.9)) {
+            model.isOpen = false
+        } completion: { [weak self] in
+            guard let self, !self.model.isOpen else { return }
+
+            self.model.route = .plans
+            self.placePanel(open: false)
+        }
+    }
+
+    private var screen: NSScreen? {
+        NSScreen.screens.first { $0.safeAreaInsets.top > 0 } ?? NSScreen.main
+    }
+
+    private func layout() {
+        guard let screen else { return }
+
+        let hasNotch = screen.safeAreaInsets.top > 0
+        let leftWidth = screen.auxiliaryTopLeftArea?.width ?? 0
+        let rightWidth = screen.auxiliaryTopRightArea?.width ?? 0
+
+        model.hasNotch = hasNotch
+        model.notchSize = hasNotch
+            ? CGSize(width: screen.frame.width - leftWidth - rightWidth, height: screen.safeAreaInsets.top)
+            : CGSize(width: 185, height: screen.frame.maxY - screen.visibleFrame.maxY)
+
+        if !model.isOpen {
+            placePanel(open: false)
+        }
+    }
+
+    private func placePanel(open: Bool) {
+        guard let screen else { return }
+
+        if !open && !model.hasNotch {
+            panel.orderOut(nil)
+            return
+        }
+
+        let body = open
+            ? NotchModel.openSize
+            : CGSize(width: model.notchSize.width + NotchModel.hoverGrowth.width, height: model.notchSize.height + NotchModel.hoverGrowth.height)
+
+        let size = CGSize(width: body.width + NotchModel.earRadius * 2, height: body.height)
+        let origin = CGPoint(x: screen.frame.midX - size.width / 2, y: screen.frame.maxY - size.height)
+
+        panel.setFrame(CGRect(origin: origin, size: size), display: true)
+        panel.orderFrontRegardless()
+    }
+}
