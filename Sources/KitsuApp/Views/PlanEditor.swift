@@ -10,6 +10,7 @@ struct PlanEditor: View {
     @State private var newDomain = ""
     @State private var appQuery = ""
     @State private var domainShakes: CGFloat = 0
+    @State private var isConfirmingDelete = false
 
     private var appMatches: [BlockedApp] {
         let blocked = Set(plan.apps.map(\.bundleID))
@@ -32,9 +33,24 @@ struct PlanEditor: View {
 
                     Spacer()
 
-                    if !plan.isOn {
-                        Button {
+                    if !plan.isOn && isConfirmingDelete {
+                        Text("Delete this plan?")
+                            .font(.system(size: 12, weight: .medium))
+                            .opacity(0.7)
+
+                        Button("Cancel") {
+                            isConfirmingDelete = false
+                        }
+                        .buttonStyle(CompactButtonStyle())
+
+                        Button("Delete") {
                             Task { await store.send(.deletePlan(plan.id)) }
+                        }
+                        .buttonStyle(CompactButtonStyle())
+                        .foregroundStyle(Color(hex: 0x8A1F1F))
+                    } else if !plan.isOn {
+                        Button {
+                            isConfirmingDelete = true
                         } label: {
                             Image(systemName: "trash")
                         }
