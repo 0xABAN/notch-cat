@@ -129,7 +129,7 @@ public struct NotchCatState: Codable, Equatable, Sendable {
     }
 
     public static func makeChallenge() -> String {
-        let alphabet = Array("abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789")
+        let alphabet = Array("abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789!@#$%^&*-_=+?/")
         return String((0..<challengeLength).map { _ in alphabet.randomElement()! })
     }
 
