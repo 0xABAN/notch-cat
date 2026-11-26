@@ -5,12 +5,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let store = PlanStore()
     private var notch: NotchController?
     private var hotkey: Hotkey?
+    private var blockedAppNotifier: BlockedAppNotifier?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let notch = NotchController(store: store)
 
         self.notch = notch
         self.hotkey = Hotkey { notch.toggle() }
+        self.blockedAppNotifier = BlockedAppNotifier(store: store)
 
         Task { await store.refresh() }
     }
