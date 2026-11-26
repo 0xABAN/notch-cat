@@ -102,6 +102,19 @@ struct PillButtonStyle: ButtonStyle {
     }
 }
 
+struct CompactButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.system(size: 12, weight: .semibold))
+            .lineLimit(1)
+            .fixedSize()
+            .padding(.horizontal, 10)
+            .frame(height: 26)
+            .background(Capsule().fill(Theme.ink.opacity(configuration.isPressed ? 0.18 : 0.1)))
+            .contentShape(Capsule())
+    }
+}
+
 struct CircleButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label

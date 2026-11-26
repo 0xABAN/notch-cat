@@ -22,10 +22,6 @@ private struct PlansCard: View {
     @ObservedObject var store: PlanStore
     @ObservedObject var model: NotchModel
 
-    private var onCount: Int {
-        store.state.plans.filter(\.isOn).count
-    }
-
     var body: some View {
         Card(color: Theme.plansCard) {
             VStack(alignment: .leading, spacing: 8) {
@@ -35,23 +31,10 @@ private struct PlansCard: View {
 
                     Spacer()
 
-                    if onCount > 0 {
-                        Text("\(onCount) on")
-                            .font(.system(size: 12, weight: .semibold))
-                            .padding(.horizontal, 9)
-                            .padding(.vertical, 3)
-                            .background(Capsule().fill(Theme.ink.opacity(0.1)))
-                    }
-
                     Button(action: createPlan) {
                         Label("New plan", systemImage: "plus")
-                            .font(.system(size: 12, weight: .semibold))
-                            .padding(.horizontal, 10)
-                            .frame(height: 26)
-                            .background(Capsule().fill(Theme.ink.opacity(0.1)))
-                            .contentShape(Capsule())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(CompactButtonStyle())
                     .disabled(!store.isReachable)
                 }
 
@@ -117,8 +100,9 @@ private struct PlanRow: View {
                     .font(.system(size: 14, weight: .medium))
                     .lineLimit(1)
 
-                Text(summary)
-                    .font(.system(size: 12, weight: .medium))
+                subtitle
+                    .font(.system(size: 12, weight: .medium).monospacedDigit())
+                    .lineLimit(1)
                     .opacity(0.6)
             }
 
@@ -131,23 +115,24 @@ private struct PlanRow: View {
         .onTapGesture { model.go(.edit(plan.id)) }
     }
 
-    private var summary: String {
-        "\(count(plan.domains.count, "site")) · \(count(plan.apps.count, "app"))"
+    @ViewBuilder
+    private var subtitle: some View {
+        if let stopsAt = plan.stopsAt {
+            TimelineView(.periodic(from: .now, by: 1)) { context in
+                Text("Turning off in \(countdown(to: stopsAt, from: context.date))")
+            }
+        } else {
+            Text("\(count(plan.domains.count, "site")) · \(count(plan.apps.count, "app"))")
+        }
     }
 
     @ViewBuilder
     private var controls: some View {
-        if let stopsAt = plan.stopsAt {
-            TimelineView(.periodic(from: .now, by: 1)) { context in
-                Text("Off in \(countdown(to: stopsAt, from: context.date))")
-                    .font(.system(size: 12, weight: .semibold).monospacedDigit())
-                    .opacity(0.7)
-            }
-
+        if plan.stopsAt != nil {
             Button("Keep on") {
                 Task { await store.send(.cancelStop(plan.id)) }
             }
-            .buttonStyle(PillButtonStyle(prominent: false))
+            .buttonStyle(CompactButtonStyle())
         } else if plan.isOn {
             Button {
                 model.go(.stop(plan.id))
