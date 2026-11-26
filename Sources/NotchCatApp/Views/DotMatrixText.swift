@@ -5,7 +5,7 @@ struct DotMatrixText: View {
 
     private let dot: CGFloat = 3.8
     private let gap: CGFloat = 2.2
-    private let spacing = 2
+    private let spacing = 1
 
     private static let glyphs: [Character: [String]] = [
         "0": ["01110", "10001", "10001", "10001", "10001", "10001", "01110"],

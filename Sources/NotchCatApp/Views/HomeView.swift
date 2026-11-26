@@ -165,28 +165,28 @@ private struct TodayCard: View {
 
     var body: some View {
         Card(color: Theme.todayCard) {
-            VStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: 0) {
                 Text("Today")
-                    .font(.system(size: 14, weight: .medium))
-                    .padding(.horizontal, 14)
-                    .frame(height: 30)
-                    .background(Capsule().fill(Theme.ink.opacity(0.07)))
-                    .padding(.top, 8)
+                    .font(.system(size: 17, weight: .semibold))
 
                 Spacer()
 
-                TimelineView(.periodic(from: lastMinuteMark, by: 60)) { context in
-                    DotMatrixText(text: clock(focus.total(at: context.date)))
-                }
+                VStack(spacing: 10) {
+                    TimelineView(.periodic(from: lastMinuteMark, by: 60)) { context in
+                        DotMatrixText(text: clock(focus.total(at: context.date)))
+                    }
 
-                Text(focus.runningSince == nil ? "blocked today" : "blocking now")
-                    .font(.system(size: 12, weight: .medium))
-                    .opacity(0.55)
-                    .padding(.top, 10)
+                    Text(focus.runningSince == nil ? "blocked today" : "blocking now")
+                        .font(.system(size: 12, weight: .medium))
+                        .opacity(0.55)
+                }
+                .frame(maxWidth: .infinity)
 
                 Spacer()
             }
-            .frame(maxWidth: .infinity)
+            .padding(.horizontal, 16)
+            .padding(.top, 6)
+            .padding(.bottom, 12)
         }
     }
 
