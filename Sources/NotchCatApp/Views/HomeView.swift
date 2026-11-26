@@ -163,6 +163,25 @@ private struct PlanRow: View {
 private struct TodayCard: View {
     let focus: FocusTally
 
+    private static let quotes = [
+        "Do it anyway.",
+        "Start before you're ready.",
+        "One thing at a time.",
+        "Done beats perfect.",
+        "Discipline is freedom.",
+        "Keep going.",
+        "Make it count.",
+        "Show up today.",
+        "Small steps, every day.",
+        "Focus is a choice.",
+        "Future you says thanks.",
+        "Stay with it.",
+        "Deep work wins.",
+        "Progress, not perfection.",
+    ]
+
+    @State private var quoteIndex = Int.random(in: 0..<quotes.count)
+
     var body: some View {
         Card(color: Theme.todayCard) {
             VStack(alignment: .leading, spacing: 0) {
@@ -176,9 +195,12 @@ private struct TodayCard: View {
                         DotMatrixText(text: clock(focus.total(at: context.date)))
                     }
 
-                    Text(focus.runningSince == nil ? "blocked today" : "blocking now")
+                    Text(Self.quotes[quoteIndex])
                         .font(.system(size: 12, weight: .medium))
+                        .multilineTextAlignment(.center)
                         .opacity(0.55)
+                        .id(quoteIndex)
+                        .transition(.opacity)
                 }
                 .frame(maxWidth: .infinity)
 
@@ -187,6 +209,13 @@ private struct TodayCard: View {
             .padding(.horizontal, 16)
             .padding(.top, 6)
             .padding(.bottom, 12)
+        }
+        .task {
+            while (try? await Task.sleep(for: .seconds(20))) != nil {
+                withAnimation(.easeInOut(duration: 0.4)) {
+                    quoteIndex = (quoteIndex + 1) % Self.quotes.count
+                }
+            }
         }
     }
 
