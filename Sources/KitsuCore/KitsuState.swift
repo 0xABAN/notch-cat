@@ -1,0 +1,133 @@
+import Foundation
+
+public enum KitsuError: LocalizedError, Equatable {
+    case planNotFound
+    case planIsOn
+    case planIsOff
+    case cannotLoosen
+    case alreadyStopping
+    case wrongChallenge
+    case cannotBlockKitsu
+
+    public var errorDescription: String? {
+        switch self {
+        case .planNotFound: "That plan no longer exists."
+        case .planIsOn: "Turn the plan off first."
+        case .planIsOff: "That plan is already off."
+        case .cannotLoosen: "A plan that's on can only be tightened."
+        case .alreadyStopping: "This plan is already stopping."
+        case .wrongChallenge: "That didn't match. Try again."
+        case .cannotBlockKitsu: "Kitsu can't block itself."
+        }
+    }
+}
+
+public struct KitsuState: Codable, Equatable, Sendable {
+    public static let stopDelay: TimeInterval = 10 * 60
+    public static let challengeLength = 25
+    public static let kitsuBundleID = "com.kitsu.app"
+    public static let activityMonitorBundleID = "com.apple.ActivityMonitor"
+
+    public var plans: [Plan] = []
+
+    public init(plans: [Plan] = []) {
+        self.plans = plans
+    }
+
+    public var blockedDomains: [String] {
+        Array(Set(plans.filter(\.isOn).flatMap(\.domains))).sorted()
+    }
+
+    public var blockedBundleIDs: Set<String> {
+        let onPlans = plans.filter(\.isOn)
+        guard !onPlans.isEmpty else { return [] }
+
+        return Set(onPlans.flatMap(\.apps).map(\.bundleID)).union([Self.activityMonitorBundleID])
+    }
+
+    public mutating func createPlan(name: String) -> Plan {
+        let plan = Plan(name: name)
+        plans.append(plan)
+        return plan
+    }
+
+    public mutating func update(_ edited: Plan) throws {
+        let index = try indexOf(edited.id)
+        let current = plans[index]
+
+        var cleaned = edited
+        cleaned.isOn = current.isOn
+        cleaned.stopsAt = current.stopsAt
+        cleaned.domains = unique(edited.domains.compactMap(Domain.normalize), by: \.self)
+        cleaned.apps = unique(edited.apps, by: \.bundleID)
+
+        if cleaned.apps.contains(where: { $0.bundleID == Self.kitsuBundleID }) {
+            throw KitsuError.cannotBlockKitsu
+        }
+
+        if current.isOn {
+            let keepsName = cleaned.name == current.name
+            let keepsDomains = Set(cleaned.domains).isSuperset(of: current.domains)
+            let keepsApps = Set(cleaned.apps.map(\.bundleID)).isSuperset(of: current.apps.map(\.bundleID))
+
+            guard keepsName, keepsDomains, keepsApps else { throw KitsuError.cannotLoosen }
+        }
+
+        plans[index] = cleaned
+    }
+
+    public mutating func deletePlan(_ id: UUID) throws {
+        let index = try indexOf(id)
+        guard !plans[index].isOn else { throw KitsuError.planIsOn }
+
+        plans.remove(at: index)
+    }
+
+    public mutating func turnOn(_ id: UUID) throws {
+        let index = try indexOf(id)
+        plans[index].isOn = true
+    }
+
+    public mutating func confirmStop(_ id: UUID, typed: String, challenge: String?, now: Date) throws {
+        let index = try indexOf(id)
+        guard plans[index].isOn else { throw KitsuError.planIsOff }
+        guard plans[index].stopsAt == nil else { throw KitsuError.alreadyStopping }
+        guard let challenge, typed == challenge else { throw KitsuError.wrongChallenge }
+
+        plans[index].stopsAt = now.addingTimeInterval(Self.stopDelay)
+    }
+
+    public mutating func cancelStop(_ id: UUID) throws {
+        let index = try indexOf(id)
+        plans[index].stopsAt = nil
+    }
+
+    public mutating func finishStops(now: Date) -> Bool {
+        var changed = false
+
+        for index in plans.indices {
+            guard let stopsAt = plans[index].stopsAt, stopsAt <= now else { continue }
+
+            plans[index].isOn = false
+            plans[index].stopsAt = nil
+            changed = true
+        }
+
+        return changed
+    }
+
+    public static func makeChallenge() -> String {
+        let alphabet = Array("abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789")
+        return String((0..<challengeLength).map { _ in alphabet.randomElement()! })
+    }
+
+    private func indexOf(_ id: UUID) throws -> Int {
+        guard let index = plans.firstIndex(where: { $0.id == id }) else { throw KitsuError.planNotFound }
+        return index
+    }
+
+    private func unique<T, Key: Hashable>(_ items: [T], by key: (T) -> Key) -> [T] {
+        var seen = Set<Key>()
+        return items.filter { seen.insert(key($0)).inserted }
+    }
+}

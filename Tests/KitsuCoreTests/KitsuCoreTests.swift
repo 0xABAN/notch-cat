@@ -1,0 +1,90 @@
+import Foundation
+import Testing
+@testable import KitsuCore
+
+@Test func normalizesDomains() {
+    #expect(Domain.normalize("https://www.YouTube.com/shorts?x=1") == "youtube.com")
+    #expect(Domain.normalize(" reddit.com:443 ") == "reddit.com")
+    #expect(Domain.normalize("m.twitter.com") == "m.twitter.com")
+    #expect(Domain.normalize("localhost") == nil)
+    #expect(Domain.normalize("bad domain.com") == nil)
+}
+
+@Test func replacesOnlyKitsuSectionInHosts() {
+    let original = "127.0.0.1 localhost\n"
+
+    let blocked = Hosts.apply(domains: ["x.com"], to: original)
+    #expect(blocked.hasPrefix(original))
+    #expect(blocked.contains("0.0.0.0 www.x.com"))
+    #expect(blocked.contains(":: m.x.com"))
+
+    let reblocked = Hosts.apply(domains: ["y.com"], to: blocked)
+    #expect(!reblocked.contains("x.com"))
+    #expect(reblocked.contains("0.0.0.0 y.com"))
+
+    #expect(Hosts.apply(domains: [], to: reblocked) == original)
+}
+
+@Test func onPlansCanOnlyBeTightened() throws {
+    var state = KitsuState()
+    var plan = state.createPlan(name: "Work")
+    plan.domains = ["reddit.com", "x.com"]
+    try state.update(plan)
+    try state.turnOn(plan.id)
+
+    plan.domains = ["reddit.com", "x.com", "youtube.com"]
+    try state.update(plan)
+    #expect(state.blockedDomains == ["reddit.com", "x.com", "youtube.com"])
+
+    plan.domains = ["reddit.com"]
+    #expect(throws: KitsuError.cannotLoosen) { try state.update(plan) }
+
+    plan.domains = ["reddit.com", "x.com", "youtube.com"]
+    plan.name = "Renamed"
+    #expect(throws: KitsuError.cannotLoosen) { try state.update(plan) }
+
+    #expect(throws: KitsuError.planIsOn) { try state.deletePlan(plan.id) }
+}
+
+@Test func editsCannotFlipPlanOn() throws {
+    var state = KitsuState()
+    var plan = state.createPlan(name: "Work")
+    try state.turnOn(plan.id)
+
+    plan.isOn = false
+    try state.update(plan)
+    #expect(state.plans[0].isOn)
+}
+
+@Test func stoppingNeedsChallengeThenWait() throws {
+    var state = KitsuState()
+    let plan = state.createPlan(name: "Work")
+    try state.turnOn(plan.id)
+
+    let start = Date()
+    #expect(throws: KitsuError.wrongChallenge) {
+        try state.confirmStop(plan.id, typed: "nope", challenge: "abc", now: start)
+    }
+
+    try state.confirmStop(plan.id, typed: "abc", challenge: "abc", now: start)
+    let finishedEarly = state.finishStops(now: start.addingTimeInterval(599))
+    #expect(!finishedEarly)
+    #expect(state.plans[0].isOn)
+
+    let finished = state.finishStops(now: start.addingTimeInterval(600))
+    #expect(finished)
+    #expect(!state.plans[0].isOn)
+}
+
+@Test func activityMonitorBlockedOnlyWhilePlanIsOn() throws {
+    var state = KitsuState()
+    let plan = state.createPlan(name: "Work")
+    #expect(state.blockedBundleIDs.isEmpty)
+
+    try state.turnOn(plan.id)
+    #expect(state.blockedBundleIDs == [KitsuState.activityMonitorBundleID])
+}
+
+@Test func challengeIsTwentyFiveCharacters() {
+    #expect(KitsuState.makeChallenge().count == 25)
+}
