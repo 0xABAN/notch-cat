@@ -22,14 +22,77 @@ struct PlansRow: View {
         } else {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 10) {
-                    ForEach(Array(store.state.plans.enumerated()), id: \.element.id) { index, plan in
-                        PlanCard(plan: plan, color: Theme.color(at: index), store: store, model: model)
-                            .frame(width: 236)
+                    ForEach(slots) { slot in
+                        switch slot {
+                        case .plan(let index, let plan):
+                            PlanCard(plan: plan, color: Theme.color(at: index), store: store, model: model)
+                                .frame(width: 236)
+
+                        case .today:
+                            TodayCard(focus: store.state.focus)
+                                .frame(width: 236)
+                        }
                     }
                 }
             }
             .scrollClipDisabled()
         }
+    }
+}
+
+private enum Slot: Identifiable {
+    case plan(Int, Plan)
+    case today
+
+    var id: String {
+        switch self {
+        case .plan(_, let plan): plan.id.uuidString
+        case .today: "today"
+        }
+    }
+}
+
+private extension PlansRow {
+    var slots: [Slot] {
+        var slots = store.state.plans.enumerated().map { Slot.plan($0, $1) }
+        slots.insert(.today, at: min(2, slots.count))
+        return slots
+    }
+}
+
+private struct TodayCard: View {
+    let focus: FocusTally
+
+    var body: some View {
+        Card(color: Theme.todayCard) {
+            VStack(spacing: 0) {
+                Text("Today")
+                    .font(.system(size: 14, weight: .medium))
+                    .padding(.horizontal, 14)
+                    .frame(height: 30)
+                    .background(Capsule().fill(Theme.ink.opacity(0.07)))
+                    .padding(.top, 8)
+
+                Spacer()
+
+                TimelineView(.periodic(from: .now, by: 1)) { context in
+                    DotMatrixText(text: clock(focus.total(at: context.date)), dot: 3.2, gap: 1.6)
+                }
+
+                Text(focus.runningSince == nil ? "blocked today" : "blocking now")
+                    .font(.system(size: 12, weight: .medium))
+                    .opacity(0.55)
+                    .padding(.top, 10)
+
+                Spacer()
+            }
+            .frame(maxWidth: .infinity)
+        }
+    }
+
+    private func clock(_ interval: TimeInterval) -> String {
+        let seconds = Int(interval)
+        return String(format: "%02d:%02d:%02d", seconds / 3600, seconds / 60 % 60, seconds % 60)
     }
 }
 

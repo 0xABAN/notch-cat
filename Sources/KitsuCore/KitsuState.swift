@@ -29,6 +29,7 @@ public struct KitsuState: Codable, Equatable, Sendable {
     public static let activityMonitorBundleID = "com.apple.ActivityMonitor"
 
     public var plans: [Plan] = []
+    public var focus = FocusTally()
 
     public init(plans: [Plan] = []) {
         self.plans = plans
@@ -114,6 +115,10 @@ public struct KitsuState: Codable, Equatable, Sendable {
         }
 
         return changed
+    }
+
+    public mutating func updateFocus(now: Date) {
+        focus.update(anyPlanOn: plans.contains(where: \.isOn), now: now)
     }
 
     public static func makeChallenge() -> String {

@@ -97,3 +97,23 @@ import Testing
 @Test func challengeIsTwentyFiveCharacters() {
     #expect(KitsuState.makeChallenge().count == 25)
 }
+
+@Test func focusTallyCountsOnTimeAndResetsAtMidnight() {
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = TimeZone(identifier: "UTC")!
+
+    let midnight = calendar.startOfDay(for: Date())
+    var tally = FocusTally()
+
+    tally.update(anyPlanOn: true, now: midnight.addingTimeInterval(3600), calendar: calendar)
+    #expect(tally.total(at: midnight.addingTimeInterval(5400), calendar: calendar) == 1800)
+
+    tally.update(anyPlanOn: false, now: midnight.addingTimeInterval(7200), calendar: calendar)
+    #expect(tally.total(at: midnight.addingTimeInterval(9000), calendar: calendar) == 3600)
+
+    tally.update(anyPlanOn: true, now: midnight.addingTimeInterval(86400 - 600), calendar: calendar)
+    #expect(tally.total(at: midnight.addingTimeInterval(86400 + 300), calendar: calendar) == 300)
+
+    tally.update(anyPlanOn: false, now: midnight.addingTimeInterval(86400 + 300), calendar: calendar)
+    #expect(tally.total(at: midnight.addingTimeInterval(86400 + 900), calendar: calendar) == 300)
+}

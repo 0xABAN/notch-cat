@@ -78,6 +78,8 @@ final class Daemon: NSObject, NSXPCListenerDelegate, KitsuDaemonXPC {
             try state.cancelStop(id)
         }
 
+        state.updateFocus(now: Date())
+
         if state != before {
             saveState()
             enforce()
@@ -87,7 +89,13 @@ final class Daemon: NSObject, NSXPCListenerDelegate, KitsuDaemonXPC {
     }
 
     private func tick() {
-        if state.finishStops(now: Date()) {
+        let before = state
+        let now = Date()
+
+        _ = state.finishStops(now: now)
+        state.updateFocus(now: now)
+
+        if state != before {
             saveState()
         }
 
