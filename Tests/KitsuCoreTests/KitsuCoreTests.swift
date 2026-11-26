@@ -129,3 +129,11 @@ import Testing
     tally.bank(awakeUntil: nil, resumeAt: start.addingTimeInterval(9000))
     #expect(tally.total(at: start.addingTimeInterval(9060)) == 660)
 }
+
+@Test func readsStateSavedBeforeTheFocusTally() throws {
+    let saved = #"{"plans":[{"id":"D87735A5-C84F-4BBB-80F1-E7F870037BA0","name":"Work","domains":["x.com"],"apps":[],"isOn":true}]}"#
+
+    let state = try JSONDecoder().decode(KitsuState.self, from: Data(saved.utf8))
+    #expect(state.plans[0].isOn)
+    #expect(state.focus == FocusTally())
+}

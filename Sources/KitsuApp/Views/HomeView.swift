@@ -41,10 +41,10 @@ private struct PlansCard: View {
                     }
                 }
 
-                if store.state.plans.isEmpty {
+                if !store.isReachable || store.state.plans.isEmpty {
                     Spacer()
 
-                    Text("No plans yet. Add one with New plan.")
+                    Text(store.isReachable ? "No plans yet. Add one with New plan." : "Can't reach Kitsu's background service.")
                         .font(.system(size: 13, weight: .medium))
                         .opacity(0.6)
                         .frame(maxWidth: .infinity)

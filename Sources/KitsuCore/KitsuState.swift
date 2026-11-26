@@ -35,6 +35,13 @@ public struct KitsuState: Codable, Equatable, Sendable {
         self.plans = plans
     }
 
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+
+        plans = try container.decode([Plan].self, forKey: .plans)
+        focus = try container.decodeIfPresent(FocusTally.self, forKey: .focus) ?? FocusTally()
+    }
+
     public var blockedDomains: [String] {
         Array(Set(plans.filter(\.isOn).flatMap(\.domains))).sorted()
     }

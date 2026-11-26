@@ -5,6 +5,7 @@ import KitsuCore
 final class PlanStore: ObservableObject {
     @Published private(set) var state = KitsuState()
     @Published var error: String?
+    @Published private(set) var isReachable = true
 
     private let client = DaemonClient()
     private let unreachable = "Can't reach Kitsu's background service."
@@ -21,10 +22,12 @@ final class PlanStore: ObservableObject {
     func send(_ request: Request) async -> Response? {
         do {
             let response = try await client.send(request)
+            isReachable = true
             state = response.state
             error = response.error
             return response
         } catch {
+            isReachable = false
             self.error = unreachable
             return nil
         }
@@ -33,11 +36,13 @@ final class PlanStore: ObservableObject {
     func refresh() async {
         do {
             state = try await client.send(.state).state
+            isReachable = true
 
             if error == unreachable {
                 error = nil
             }
         } catch {
+            isReachable = false
             self.error = unreachable
         }
     }
