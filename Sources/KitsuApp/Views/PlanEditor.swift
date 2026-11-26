@@ -34,29 +34,34 @@ struct PlanEditor: View {
                     Spacer()
 
                     if !plan.isOn && isConfirmingDelete {
-                        Text("Delete this plan?")
-                            .font(.system(size: 12, weight: .medium))
-                            .opacity(0.7)
+                        HStack(spacing: 8) {
+                            Text("Delete this plan?")
+                                .font(.system(size: 12, weight: .medium))
+                                .opacity(0.7)
 
-                        Button("Cancel") {
-                            isConfirmingDelete = false
-                        }
-                        .buttonStyle(CompactButtonStyle())
+                            Button("Cancel") {
+                                setConfirmingDelete(false)
+                            }
+                            .buttonStyle(CompactButtonStyle())
 
-                        Button("Delete") {
-                            Task { await store.send(.deletePlan(plan.id)) }
+                            Button("Delete") {
+                                Task { await store.send(.deletePlan(plan.id)) }
+                            }
+                            .buttonStyle(CompactButtonStyle())
+                            .foregroundStyle(Color(hex: 0x8A1F1F))
                         }
-                        .buttonStyle(CompactButtonStyle())
-                        .foregroundStyle(Color(hex: 0x8A1F1F))
+                        .transition(.move(edge: .trailing).combined(with: .opacity))
                     } else if !plan.isOn {
                         Button {
-                            isConfirmingDelete = true
+                            setConfirmingDelete(true)
                         } label: {
                             Image(systemName: "trash")
                         }
-                        .buttonStyle(CircleButtonStyle())
+                        .buttonStyle(CompactButtonStyle())
+                        .transition(.opacity)
                     }
                 }
+                .frame(height: 30)
 
                 HStack(alignment: .top, spacing: 16) {
                     websites
@@ -78,7 +83,7 @@ struct PlanEditor: View {
 
     private var websites: some View {
         VStack(alignment: .leading, spacing: 8) {
-            SectionTitle(title: "Websites", systemImage: "globe")
+            SectionTitle(title: "Websites", systemImage: "globe", count: plan.domains.count)
 
             InputField(placeholder: "Add a site, like youtube.com", text: $newDomain, systemImage: "plus")
                 .onSubmit(addDomain)
@@ -101,7 +106,7 @@ struct PlanEditor: View {
 
     private var apps: some View {
         VStack(alignment: .leading, spacing: 8) {
-            SectionTitle(title: "Apps", systemImage: "square.grid.2x2")
+            SectionTitle(title: "Apps", systemImage: "square.grid.2x2", count: plan.apps.count)
 
             InputField(placeholder: "Search apps to block", text: $appQuery, systemImage: "magnifyingglass")
 
@@ -129,6 +134,12 @@ struct PlanEditor: View {
             }
         }
         .frame(maxWidth: .infinity)
+    }
+
+    private func setConfirmingDelete(_ confirming: Bool) {
+        withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) {
+            isConfirmingDelete = confirming
+        }
     }
 
     private func addDomain() {
@@ -160,11 +171,20 @@ struct PlanEditor: View {
 private struct SectionTitle: View {
     let title: String
     let systemImage: String
+    let count: Int
 
     var body: some View {
-        Label(title, systemImage: systemImage)
-            .font(.system(size: 13, weight: .semibold))
-            .opacity(0.75)
+        HStack(spacing: 6) {
+            Label(title, systemImage: systemImage)
+                .opacity(0.75)
+
+            Text("\(count)")
+                .monospacedDigit()
+                .padding(.horizontal, 7)
+                .padding(.vertical, 2)
+                .background(Capsule().fill(Theme.ink.opacity(0.12)))
+        }
+        .font(.system(size: 13, weight: .semibold))
     }
 }
 

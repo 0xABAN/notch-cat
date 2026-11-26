@@ -100,10 +100,14 @@ private struct PlanRow: View {
                     .font(.system(size: 14, weight: .medium))
                     .lineLimit(1)
 
-                subtitle
+                if let stopsAt = plan.stopsAt {
+                    TimelineView(.periodic(from: .now, by: 1)) { context in
+                        Text("Turning off in \(countdown(to: stopsAt, from: context.date))")
+                    }
                     .font(.system(size: 12, weight: .medium).monospacedDigit())
                     .lineLimit(1)
                     .opacity(0.6)
+                }
             }
 
             Spacer(minLength: 8)
@@ -113,17 +117,6 @@ private struct PlanRow: View {
         .padding(.vertical, 9)
         .contentShape(Rectangle())
         .onTapGesture { model.go(.edit(plan.id)) }
-    }
-
-    @ViewBuilder
-    private var subtitle: some View {
-        if let stopsAt = plan.stopsAt {
-            TimelineView(.periodic(from: .now, by: 1)) { context in
-                Text("Turning off in \(countdown(to: stopsAt, from: context.date))")
-            }
-        } else {
-            Text("\(count(plan.domains.count, "site")) · \(count(plan.apps.count, "app"))")
-        }
     }
 
     @ViewBuilder
@@ -148,10 +141,6 @@ private struct PlanRow: View {
             }
             .buttonStyle(CircleButtonStyle())
         }
-    }
-
-    private func count(_ value: Int, _ noun: String) -> String {
-        "\(value) \(noun)\(value == 1 ? "" : "s")"
     }
 
     private func countdown(to date: Date, from now: Date) -> String {
