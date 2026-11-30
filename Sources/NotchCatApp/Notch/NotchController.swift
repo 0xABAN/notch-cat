@@ -47,13 +47,20 @@ final class NotchController {
 
         layout()
 
-        breakObserver = model.$breakEndsAt.dropFirst().sink { [weak self] breakEndsAt in
-            let delay: TimeInterval = breakEndsAt == nil ? 0.5 : 0
+        let breakChanges = model.$breakEndsAt.dropFirst().map { _ in () }
+            .merge(with: model.$breakStartsAt.dropFirst().map { _ in () })
 
-            DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
-                MainActor.assumeIsolated {
-                    guard let self, !self.model.isOpen else { return }
-                    self.placePanel(open: false)
+        breakObserver = breakChanges.receive(on: DispatchQueue.main).sink { [weak self] in
+            MainActor.assumeIsolated {
+                guard let self else { return }
+
+                let delay: TimeInterval = self.model.showsBreakPill ? 0 : 0.5
+
+                DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+                    MainActor.assumeIsolated {
+                        guard !self.model.isOpen else { return }
+                        self.placePanel(open: false)
+                    }
                 }
             }
         }

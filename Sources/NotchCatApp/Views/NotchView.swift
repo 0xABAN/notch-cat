@@ -24,9 +24,13 @@ struct NotchView: View {
                     }
                 }
 
-            if !model.isOpen, let breakEndsAt = model.breakEndsAt {
-                BreakPill(endsAt: breakEndsAt, notchSize: model.notchSize)
-                    .transition(.opacity)
+            if !model.isOpen, let target = model.breakEndsAt ?? model.breakStartsAt {
+                BreakPill(
+                    endsAt: target,
+                    notchSize: model.notchSize,
+                    color: model.breakEndsAt == nil ? BreakPill.warningColor : BreakPill.breakColor
+                )
+                .transition(.opacity)
             }
 
             if model.isOpen {

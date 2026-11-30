@@ -22,7 +22,7 @@ final class BreakCoach {
             MainActor.assumeIsolated { self?.restartFocusCount() }
         }
 
-        timer = Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { [weak self] _ in
+        timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.tick() }
         }
     }
@@ -35,6 +35,7 @@ final class BreakCoach {
             Notifications.post(title: "Break’s over", body: "Back to it.")
         }
 
+        advanceTowardBreak(now: now)
         updateSchedule(now: now)
 
         guard now.timeIntervalSince(lastRefresh) >= 60 else { return }
@@ -42,29 +43,43 @@ final class BreakCoach {
 
         Task {
             await store.refresh()
-            startBreakIfDue(now: now)
+            setBaselineIfNeeded(now: now)
         }
     }
 
-    private func startBreakIfDue(now: Date) {
-        let focus = store.state.focus.total(at: now)
-
-        guard let baseline = focusAtLastBreak, focus >= baseline else {
-            focusAtLastBreak = focus
+    private func advanceTowardBreak(now: Date) {
+        guard model.breakEndsAt == nil, store.anyPlanOn, let remaining = focusUntilBreak(now: now) else {
+            model.clearBreakWarning()
             return
         }
 
-        guard model.breakEndsAt == nil, store.anyPlanOn, focus - baseline >= Self.focusBeforeBreak else { return }
+        if remaining <= 0 {
+            model.startBreak()
+        } else if remaining <= 60 {
+            model.warnBreak(startingAt: now.addingTimeInterval(remaining))
+        } else {
+            model.clearBreakWarning()
+        }
+    }
 
-        model.startBreak()
-        Notifications.post(title: "Break time", body: "50 minutes of focus. Step away from the screen for 5.")
+    private func focusUntilBreak(now: Date) -> TimeInterval? {
+        guard let baseline = focusAtLastBreak else { return nil }
+
+        return Self.focusBeforeBreak - (store.state.focus.total(at: now) - baseline)
+    }
+
+    private func setBaselineIfNeeded(now: Date) {
+        let focus = store.state.focus.total(at: now)
+
+        if focusAtLastBreak == nil || focus < focusAtLastBreak! {
+            focusAtLastBreak = focus
+        }
     }
 
     private func updateSchedule(now: Date) {
         var minutes: Int?
 
-        if model.breakEndsAt == nil, store.anyPlanOn, let baseline = focusAtLastBreak {
-            let remaining = Self.focusBeforeBreak - (store.state.focus.total(at: now) - baseline)
+        if model.breakEndsAt == nil, store.anyPlanOn, let remaining = focusUntilBreak(now: now) {
             minutes = max(1, Int((remaining / 60).rounded(.up)))
         }
 

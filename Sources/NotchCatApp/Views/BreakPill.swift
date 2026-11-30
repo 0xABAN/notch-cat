@@ -3,8 +3,10 @@ import SwiftUI
 struct BreakPill: View {
     let endsAt: Date
     let notchSize: CGSize
+    let color: Color
 
-    private static let green = Color(hex: 0x7EE2A8)
+    static let breakColor = Color(hex: 0x7EE2A8)
+    static let warningColor = Color(hex: 0xF5D76E)
 
     var body: some View {
         HStack(spacing: 0) {
@@ -15,7 +17,7 @@ struct BreakPill: View {
                 .frame(width: notchSize.width)
 
             TimelineView(.periodic(from: .now, by: 1)) { context in
-                DotMatrixText(text: remaining(at: context.date), dot: 1.5, color: Self.green)
+                DotMatrixText(text: remaining(at: context.date), dot: 1.5, color: color)
             }
             .frame(width: NotchModel.breakWing)
         }
@@ -29,7 +31,7 @@ struct BreakPill: View {
             HStack(spacing: 2) {
                 ForEach(0..<3) { index in
                     Capsule()
-                        .fill(Self.green)
+                        .fill(color)
                         .frame(width: 2.5, height: 4 + 7 * abs(sin(time * 3 + Double(index) * 1.3)))
                 }
             }

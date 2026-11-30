@@ -18,15 +18,37 @@ final class NotchModel: ObservableObject {
     @Published var notchSize = CGSize(width: 185, height: 32)
     @Published var hasNotch = true
     @Published private(set) var breakEndsAt: Date?
+    @Published private(set) var breakStartsAt: Date?
     @Published var minutesUntilBreak: Int?
 
     var closedSize: CGSize {
-        CGSize(width: notchSize.width + (breakEndsAt == nil ? 0 : Self.breakWing * 2), height: notchSize.height)
+        CGSize(width: notchSize.width + (showsBreakPill ? Self.breakWing * 2 : 0), height: notchSize.height)
+    }
+
+    var showsBreakPill: Bool {
+        breakEndsAt != nil || breakStartsAt != nil
     }
 
     func startBreak() {
         withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
+            breakStartsAt = nil
             breakEndsAt = Date().addingTimeInterval(Self.breakLength)
+        }
+    }
+
+    func warnBreak(startingAt date: Date) {
+        guard abs((breakStartsAt ?? .distantPast).timeIntervalSince(date)) > 1 else { return }
+
+        withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
+            breakStartsAt = date
+        }
+    }
+
+    func clearBreakWarning() {
+        guard breakStartsAt != nil else { return }
+
+        withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
+            breakStartsAt = nil
         }
     }
 
