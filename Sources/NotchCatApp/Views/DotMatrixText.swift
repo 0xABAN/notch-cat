@@ -3,9 +3,10 @@ import SwiftUI
 struct DotMatrixText: View {
     let text: String
     var dimsColon = false
+    var dot: CGFloat = 3.8
+    var color = Color.black
 
-    private let dot: CGFloat = 3.8
-    private let gap: CGFloat = 2.2
+    private var gap: CGFloat { dot * 0.58 }
     private let spacing = 1
 
     private static let glyphs: [Character: [String]] = [
@@ -43,7 +44,7 @@ struct DotMatrixText: View {
             for character in text {
                 guard let rows = Self.glyphs[character] else { continue }
 
-                let ink: GraphicsContext.Shading = .color(.black.opacity(opacity(of: character)))
+                let ink: GraphicsContext.Shading = .color(color.opacity(opacity(of: character)))
 
                 for (row, bits) in rows.enumerated() {
                     for (column, bit) in bits.enumerated() where bit == "1" {

@@ -6,6 +6,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var notch: NotchController?
     private var hotkey: Hotkey?
     private var blockedAppNotifier: BlockedAppNotifier?
+    private var breakCoach: BreakCoach?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let notch = NotchController(store: store)
@@ -13,6 +14,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         self.notch = notch
         self.hotkey = Hotkey { notch.toggle() }
         self.blockedAppNotifier = BlockedAppNotifier(store: store)
+        self.breakCoach = BreakCoach(model: notch.model, store: store)
+
+        Notifications.requestPermission()
 
         Task { await store.refresh() }
     }

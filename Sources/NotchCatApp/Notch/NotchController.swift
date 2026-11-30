@@ -1,3 +1,4 @@
+import Combine
 import AppKit
 import SwiftUI
 
@@ -24,10 +25,11 @@ final class FirstClickHostingView<Content: View>: NSHostingView<Content> {
 final class NotchController {
     private static let closeDistance: CGFloat = 150
 
-    private let model = NotchModel()
+    let model = NotchModel()
     private let store: PlanStore
     private let panel = NotchPanel()
     private var outsideClickMonitor: Any?
+    private var breakObserver: AnyCancellable?
     private var pointerTimer: Timer?
     private var pointerHasEntered = false
     private var hoverTicks = 0
@@ -44,6 +46,17 @@ final class NotchController {
         }
 
         layout()
+
+        breakObserver = model.$breakEndsAt.dropFirst().sink { [weak self] breakEndsAt in
+            let delay: TimeInterval = breakEndsAt == nil ? 0.5 : 0
+
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+                MainActor.assumeIsolated {
+                    guard let self, !self.model.isOpen else { return }
+                    self.placePanel(open: false)
+                }
+            }
+        }
 
         pointerTimer = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.trackPointer() }
@@ -178,7 +191,7 @@ final class NotchController {
             return
         }
 
-        let body = open ? NotchModel.openSize : model.notchSize
+        let body = open ? NotchModel.openSize : model.closedSize
 
         let size = CGSize(width: body.width + NotchModel.earRadius * 2, height: body.height)
         let origin = CGPoint(x: screen.frame.midX - size.width / 2, y: screen.frame.maxY - size.height)

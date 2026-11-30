@@ -9,7 +9,7 @@ struct NotchView: View {
     let onClose: () -> Void
 
     private var bodySize: CGSize {
-        model.isOpen ? NotchModel.openSize : model.notchSize
+        model.isOpen ? NotchModel.openSize : model.closedSize
     }
 
     var body: some View {
@@ -23,6 +23,11 @@ struct NotchView: View {
                         onOpen()
                     }
                 }
+
+            if !model.isOpen, let breakEndsAt = model.breakEndsAt {
+                BreakPill(endsAt: breakEndsAt, notchSize: model.notchSize)
+                    .transition(.opacity)
+            }
 
             if model.isOpen {
                 OpenContent(model: model, store: store, onClose: onClose)

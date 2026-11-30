@@ -14,7 +14,7 @@ struct HomeView: View {
             NotepadCard()
                 .frame(width: 236)
 
-            TodayCard(focus: store.state.focus)
+            TodayCard(focus: store.state.focus, model: model)
                 .frame(width: 196)
         }
     }
@@ -163,6 +163,21 @@ private struct PlanRow: View {
 private struct TodayCard: View {
     let focus: FocusTally
 
+    @ObservedObject var model: NotchModel
+
+    private static let breakTips = [
+        "stand up and stretch.",
+        "take a short walk.",
+        "step outside for some air.",
+        "look out a window, far away.",
+        "leave your phone where it is.",
+        "refill your water.",
+        "breathe slowly for a minute.",
+        "roll your shoulders and neck.",
+        "rest your eyes on something distant.",
+        "do something you enjoy, off-screen.",
+    ]
+
     private static let quotes = [
         "do it anyway.",
         "start before you’re ready.",
@@ -235,8 +250,21 @@ private struct TodayCard: View {
     var body: some View {
         Card(color: Theme.todayCard) {
             VStack(alignment: .leading, spacing: 0) {
-                Text("Today")
-                    .font(.system(size: 17, weight: .semibold))
+                HStack {
+                    Text("Today")
+                        .font(.system(size: 17, weight: .semibold))
+
+                    Spacer()
+
+                    if model.breakEndsAt != nil {
+                        Button {
+                            model.endBreak()
+                        } label: {
+                            Label("End break", systemImage: "cup.and.saucer")
+                        }
+                        .buttonStyle(CompactButtonStyle())
+                    }
+                }
 
                 Spacer()
 
@@ -248,11 +276,11 @@ private struct TodayCard: View {
                         )
                     }
 
-                    Text("“\(Self.quotes[quoteIndex])”")
+                    Text(line)
                         .font(.system(size: 12, weight: .medium))
                         .multilineTextAlignment(.center)
                         .opacity(0.55)
-                        .id(quoteIndex)
+                        .id(line)
                         .transition(.opacity)
                 }
                 .frame(maxWidth: .infinity)
@@ -270,6 +298,12 @@ private struct TodayCard: View {
                 }
             }
         }
+    }
+
+    private var line: String {
+        guard let breakEndsAt = model.breakEndsAt else { return "“\(Self.quotes[quoteIndex])”" }
+
+        return Self.breakTips[Int(breakEndsAt.timeIntervalSinceReferenceDate) % Self.breakTips.count]
     }
 
     private var isRunning: Bool {
