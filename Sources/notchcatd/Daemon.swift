@@ -78,6 +78,9 @@ final class Daemon: NSObject, NSXPCListenerDelegate, NotchCatDaemonXPC {
 
         case .cancelStop(let id):
             try state.cancelStop(id)
+
+        case .endBreak:
+            state.endBreak(now: Date())
         }
 
         state.updateFocus(now: Date())
@@ -96,8 +99,9 @@ final class Daemon: NSObject, NSXPCListenerDelegate, NotchCatDaemonXPC {
 
         _ = state.finishStops(now: now)
         tallyFocus(now: now)
+        state.advanceBreaks(now: now)
 
-        if state.plans != before.plans || now.timeIntervalSince(lastSave) >= 60 {
+        if state.plans != before.plans || state.breakEndsAt != before.breakEndsAt || now.timeIntervalSince(lastSave) >= 60 {
             saveState()
         }
 

@@ -14,7 +14,7 @@ struct HomeView: View {
             NotepadCard()
                 .frame(width: 236)
 
-            TodayCard(focus: store.state.focus, model: model)
+            TodayCard(focus: store.state.focus, model: model, store: store)
                 .frame(width: 196)
         }
     }
@@ -164,6 +164,7 @@ private struct TodayCard: View {
     let focus: FocusTally
 
     @ObservedObject var model: NotchModel
+    @ObservedObject var store: PlanStore
 
     private static let breakTips = [
         "stand up and stretch.",
@@ -258,7 +259,7 @@ private struct TodayCard: View {
 
                     if model.breakEndsAt != nil {
                         Button {
-                            model.endBreak()
+                            Task { await store.send(.endBreak) }
                         } label: {
                             Label("End break", systemImage: "cup.and.saucer")
                         }

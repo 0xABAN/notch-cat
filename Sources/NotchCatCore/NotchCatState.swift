@@ -27,9 +27,13 @@ public struct NotchCatState: Codable, Equatable, Sendable {
     public static let challengeLength = 25
     public static let notchCatBundleID = "com.notchcat.app"
     public static let activityMonitorBundleID = "com.apple.ActivityMonitor"
+    public static let focusBeforeBreak: TimeInterval = 50 * 60
+    public static let breakLength: TimeInterval = 5 * 60
 
     public var plans: [Plan] = []
     public var focus = FocusTally()
+    public var breakEndsAt: Date?
+    public var focusAtLastBreak: TimeInterval?
 
     public init(plans: [Plan] = []) {
         self.plans = plans
@@ -40,6 +44,8 @@ public struct NotchCatState: Codable, Equatable, Sendable {
 
         plans = try container.decode([Plan].self, forKey: .plans)
         focus = try container.decodeIfPresent(FocusTally.self, forKey: .focus) ?? FocusTally()
+        breakEndsAt = try container.decodeIfPresent(Date.self, forKey: .breakEndsAt)
+        focusAtLastBreak = try container.decodeIfPresent(TimeInterval.self, forKey: .focusAtLastBreak)
     }
 
     public var blockedDomains: [String] {
@@ -49,8 +55,43 @@ public struct NotchCatState: Codable, Equatable, Sendable {
     public var blockedBundleIDs: Set<String> {
         let onPlans = plans.filter(\.isOn)
         guard !onPlans.isEmpty else { return [] }
+        guard breakEndsAt == nil else { return [Self.activityMonitorBundleID] }
 
         return Set(onPlans.flatMap(\.apps).map(\.bundleID)).union([Self.activityMonitorBundleID])
+    }
+
+    public func focusUntilBreak(at now: Date) -> TimeInterval? {
+        guard breakEndsAt == nil, plans.contains(where: \.isOn), let focusAtLastBreak else { return nil }
+
+        return Self.focusBeforeBreak - (focus.total(at: now) - focusAtLastBreak)
+    }
+
+    public mutating func advanceBreaks(now: Date) {
+        let focusNow = focus.total(at: now)
+
+        if let breakEndsAt, breakEndsAt <= now {
+            self.breakEndsAt = nil
+            focusAtLastBreak = focusNow
+            return
+        }
+
+        guard breakEndsAt == nil else { return }
+
+        guard let focusAtLastBreak, focusNow >= focusAtLastBreak else {
+            focusAtLastBreak = focusNow
+            return
+        }
+
+        if let remaining = focusUntilBreak(at: now), remaining <= 0 {
+            breakEndsAt = now.addingTimeInterval(Self.breakLength)
+        }
+    }
+
+    public mutating func endBreak(now: Date) {
+        guard breakEndsAt != nil else { return }
+
+        breakEndsAt = nil
+        focusAtLastBreak = focus.total(at: now)
     }
 
     public mutating func createPlan(name: String) -> Plan {

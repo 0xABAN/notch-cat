@@ -10,7 +10,6 @@ enum Route: Equatable {
 final class NotchModel: ObservableObject {
     static let openSize = CGSize(width: 760, height: 330)
     nonisolated static let earRadius: CGFloat = 10
-    static let breakLength: TimeInterval = 5 * 60
     static let breakWing: CGFloat = 46
 
     @Published var isOpen = false
@@ -29,10 +28,15 @@ final class NotchModel: ObservableObject {
         breakEndsAt != nil || breakStartsAt != nil
     }
 
-    func startBreak() {
+    func showBreak(endingAt date: Date?) {
+        guard date != breakEndsAt else { return }
+
         withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
-            breakStartsAt = nil
-            breakEndsAt = Date().addingTimeInterval(Self.breakLength)
+            if date != nil {
+                breakStartsAt = nil
+            }
+
+            breakEndsAt = date
         }
     }
 
@@ -49,12 +53,6 @@ final class NotchModel: ObservableObject {
 
         withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
             breakStartsAt = nil
-        }
-    }
-
-    func endBreak() {
-        withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
-            breakEndsAt = nil
         }
     }
 

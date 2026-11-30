@@ -24,6 +24,7 @@ public enum Request: Codable, Sendable {
     case requestChallenge(UUID)
     case confirmStop(UUID, typed: String)
     case cancelStop(UUID)
+    case endBreak
 }
 
 public struct Response: Codable, Sendable {

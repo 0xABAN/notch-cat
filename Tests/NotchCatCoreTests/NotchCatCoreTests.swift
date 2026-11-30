@@ -137,3 +137,25 @@ import Testing
     #expect(state.plans[0].isOn)
     #expect(state.focus == FocusTally())
 }
+
+@Test func breaksStartAfterFocusAndLiftAppBlocks() throws {
+    var plan = Plan(name: "Work", apps: [BlockedApp(bundleID: "com.hnc.Discord", name: "Discord", path: "/Applications/Discord.app")])
+    var state = NotchCatState(plans: [plan])
+    plan = state.plans[0]
+    try state.turnOn(plan.id)
+
+    let start = Calendar.current.startOfDay(for: Date()).addingTimeInterval(3600)
+    state.updateFocus(now: start)
+    state.advanceBreaks(now: start)
+    #expect(state.focusUntilBreak(at: start) == NotchCatState.focusBeforeBreak)
+
+    let due = start.addingTimeInterval(NotchCatState.focusBeforeBreak)
+    state.advanceBreaks(now: due)
+    #expect(state.breakEndsAt == due.addingTimeInterval(NotchCatState.breakLength))
+    #expect(state.blockedBundleIDs == [NotchCatState.activityMonitorBundleID])
+
+    state.advanceBreaks(now: due.addingTimeInterval(NotchCatState.breakLength))
+    #expect(state.breakEndsAt == nil)
+    #expect(state.blockedBundleIDs.contains("com.hnc.Discord"))
+    #expect(state.focusUntilBreak(at: due.addingTimeInterval(NotchCatState.breakLength)) == NotchCatState.focusBeforeBreak)
+}
