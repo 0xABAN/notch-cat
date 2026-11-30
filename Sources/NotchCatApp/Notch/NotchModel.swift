@@ -18,6 +18,7 @@ final class NotchModel: ObservableObject {
     @Published var notchSize = CGSize(width: 185, height: 32)
     @Published var hasNotch = true
     @Published private(set) var breakEndsAt: Date?
+    @Published var minutesUntilBreak: Int?
 
     var closedSize: CGSize {
         CGSize(width: notchSize.width + (breakEndsAt == nil ? 0 : Self.breakWing * 2), height: notchSize.height)

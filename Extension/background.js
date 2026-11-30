@@ -8,6 +8,7 @@ function connect() {
 
   port.onMessage.addListener(async (message) => {
     domains = message.domains;
+    await chrome.storage.session.set({ nextBreakAt: message.nextBreakAt ?? null });
     await applyRules();
     await sweepOpenTabs();
   });

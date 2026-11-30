@@ -69,6 +69,17 @@ const quotes = [
   "work now, wander later.",
 ];
 
+async function showNextBreak() {
+  const { nextBreakAt } = await chrome.storage.session.get("nextBreakAt");
+  const minutes = nextBreakAt ? Math.max(1, Math.ceil((nextBreakAt - Date.now()) / 60000)) : null;
+
+  document.querySelector(".next-break").textContent = minutes ? `next break in ${minutes} min` : "";
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   document.querySelector(".quote").textContent = `“${quotes[Math.floor(Math.random() * quotes.length)]}”`;
+
+  showNextBreak();
+  setInterval(showNextBreak, 30000);
+  chrome.storage.onChanged.addListener(showNextBreak);
 });
