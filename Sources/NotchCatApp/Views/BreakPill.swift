@@ -10,9 +10,6 @@ struct BreakPill: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            bars
-                .frame(width: NotchModel.breakWing)
-
             Color.clear
                 .frame(width: notchSize.width)
 
@@ -22,20 +19,6 @@ struct BreakPill: View {
             .frame(width: NotchModel.breakWing)
         }
         .frame(height: notchSize.height)
-    }
-
-    private var bars: some View {
-        TimelineView(.animation) { context in
-            let time = context.date.timeIntervalSinceReferenceDate
-
-            HStack(spacing: 2) {
-                ForEach(0..<3) { index in
-                    Capsule()
-                        .fill(color)
-                        .frame(width: 2.5, height: 4 + 7 * abs(sin(time * 3 + Double(index) * 1.3)))
-                }
-            }
-        }
     }
 
     private func remaining(at now: Date) -> String {

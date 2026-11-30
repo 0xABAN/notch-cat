@@ -8,8 +8,16 @@ struct NotchView: View {
     let onOpen: () -> Void
     let onClose: () -> Void
 
+    private var showsPill: Bool {
+        !model.isOpen && model.showsBreakPill
+    }
+
     private var bodySize: CGSize {
-        model.isOpen ? NotchModel.openSize : model.closedSize
+        if model.isOpen {
+            return NotchModel.openSize
+        }
+
+        return CGSize(width: model.notchSize.width + (showsPill ? NotchModel.breakWing : 0), height: model.notchSize.height)
     }
 
     var body: some View {
@@ -44,6 +52,7 @@ struct NotchView: View {
         }
         .frame(width: bodySize.width + NotchModel.earRadius * 2, height: bodySize.height, alignment: .top)
         .clipShape(shape)
+        .offset(x: showsPill ? NotchModel.breakWing / 2 : 0)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .onExitCommand(perform: onClose)
     }
