@@ -284,9 +284,14 @@ private struct TodayCard: View {
                         .transition(.opacity)
 
                     if model.breakEndsAt == nil, let minutes = model.minutesUntilBreak {
-                        Text("next break in \(minutes) min")
-                            .font(.system(size: 11, weight: .medium))
-                            .opacity(0.4)
+                        Label("\(minutes)m", systemImage: "cup.and.saucer.fill")
+                            .font(.system(size: 11, weight: .semibold).monospacedDigit())
+                            .labelStyle(.titleAndIcon)
+                            .padding(.horizontal, 9)
+                            .padding(.vertical, 4)
+                            .background(Capsule().fill(Theme.ink.opacity(0.1)))
+                            .opacity(0.75)
+                            .padding(.top, 2)
                     }
                 }
                 .frame(maxWidth: .infinity)

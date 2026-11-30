@@ -73,7 +73,9 @@ async function showNextBreak() {
   const { nextBreakAt } = await chrome.storage.session.get("nextBreakAt");
   const minutes = nextBreakAt ? Math.max(1, Math.ceil((nextBreakAt - Date.now()) / 60000)) : null;
 
-  document.querySelector(".next-break").textContent = minutes ? `next break in ${minutes} min` : "";
+  const chip = document.querySelector(".next-break");
+  chip.hidden = !minutes;
+  chip.querySelector("span").textContent = minutes ? `${minutes}m` : "";
 }
 
 document.addEventListener("DOMContentLoaded", () => {
