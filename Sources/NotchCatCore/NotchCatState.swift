@@ -27,6 +27,16 @@ public struct NotchCatState: Codable, Equatable, Sendable {
     public static let challengeLength = 25
     public static let notchCatBundleID = "com.notchcat.app"
     public static let activityMonitorBundleID = "com.apple.ActivityMonitor"
+    public static let otherBrowserBundleIDs: Set<String> = [
+        "com.apple.Safari",
+        "org.mozilla.firefox",
+        "company.thebrowser.Browser",
+        "com.brave.Browser",
+        "com.microsoft.edgemac",
+        "com.operasoftware.Opera",
+        "com.vivaldi.Vivaldi",
+        "app.zen-browser.zen",
+    ]
     public static let focusBeforeBreak: TimeInterval = 50 * 60
     public static let breakLength: TimeInterval = 5 * 60
 
@@ -59,7 +69,9 @@ public struct NotchCatState: Codable, Equatable, Sendable {
         guard !onPlans.isEmpty else { return [] }
         guard breakEndsAt == nil else { return [Self.activityMonitorBundleID] }
 
-        return Set(onPlans.flatMap(\.apps).map(\.bundleID)).union([Self.activityMonitorBundleID])
+        return Set(onPlans.flatMap(\.apps).map(\.bundleID))
+            .union([Self.activityMonitorBundleID])
+            .union(onPlans.contains { !$0.domains.isEmpty } ? Self.otherBrowserBundleIDs : [])
     }
 
     public func focusUntilBreak(at now: Date) -> TimeInterval? {

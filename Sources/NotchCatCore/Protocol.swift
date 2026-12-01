@@ -4,7 +4,6 @@ public enum NotchCatPaths {
     public static let machService = "com.notchcat.daemon"
     public static let stateURL = URL(fileURLWithPath: "/Library/Application Support/Notch Cat/state.json")
     public static let breakURL = URL.applicationSupportDirectory.appending(path: "Notch Cat/break.json")
-    public static let hostsURL = URL(fileURLWithPath: "/private/etc/hosts")
 }
 
 public struct BreakSchedule: Codable, Sendable {

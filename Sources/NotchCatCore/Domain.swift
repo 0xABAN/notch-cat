@@ -24,8 +24,4 @@ public enum Domain {
 
         return isValid ? text : nil
     }
-
-    public static func hostnames(for domain: String) -> [String] {
-        [domain, "www.\(domain)", "m.\(domain)"]
-    }
 }

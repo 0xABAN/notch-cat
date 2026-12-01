@@ -10,19 +10,16 @@ import Testing
     #expect(Domain.normalize("bad domain.com") == nil)
 }
 
-@Test func replacesOnlyOwnSectionInHosts() {
-    let original = "127.0.0.1 localhost\n"
+@Test func otherBrowsersBlockedOnlyWhenAPlanBlocksSites() throws {
+    var state = NotchCatState()
+    let plan = state.createPlan(name: "Apps")
+    try state.turnOn(plan.id)
+    #expect(!state.blockedBundleIDs.contains("com.apple.Safari"))
 
-    let blocked = Hosts.apply(domains: ["x.com"], to: original)
-    #expect(blocked.hasPrefix(original))
-    #expect(blocked.contains("0.0.0.0 www.x.com"))
-    #expect(blocked.contains(":: m.x.com"))
-
-    let reblocked = Hosts.apply(domains: ["y.com"], to: blocked)
-    #expect(!reblocked.contains("x.com"))
-    #expect(reblocked.contains("0.0.0.0 y.com"))
-
-    #expect(Hosts.apply(domains: [], to: reblocked) == original)
+    var withSites = state.plans[0]
+    withSites.domains = ["x.com"]
+    try state.update(withSites)
+    #expect(state.blockedBundleIDs.isSuperset(of: NotchCatState.otherBrowserBundleIDs))
 }
 
 @Test func onPlansCanOnlyBeTightened() throws {

@@ -119,23 +119,6 @@ final class Daemon: NSObject, NSXPCListenerDelegate, NotchCatDaemonXPC {
 
     private func enforce() {
         appBlocker.enforce(state.blockedBundleIDs)
-
-        let current = try! String(contentsOf: NotchCatPaths.hostsURL, encoding: .utf8)
-        let wanted = Hosts.apply(domains: state.blockedDomains, to: current)
-        guard wanted != current else { return }
-
-        try! wanted.write(to: NotchCatPaths.hostsURL, atomically: true, encoding: .utf8)
-        flushDNS()
-    }
-
-    private func flushDNS() {
-        for (tool, arguments) in [("/usr/bin/dscacheutil", ["-flushcache"]), ("/usr/bin/killall", ["-HUP", "mDNSResponder"])] {
-            let process = Process()
-            process.executableURL = URL(fileURLWithPath: tool)
-            process.arguments = arguments
-            try? process.run()
-            process.waitUntilExit()
-        }
     }
 
     private func saveState() {
