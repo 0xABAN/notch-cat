@@ -83,6 +83,7 @@ import Testing
 
     try state.turnOn(plan.id)
     #expect(state.blockedBundleIDs == [NotchCatState.activityMonitorBundleID])
+    #expect(state.blockedDomains.isEmpty)
 }
 
 @Test func defaultsMirrorFocusMePlans() {
@@ -139,7 +140,7 @@ import Testing
 }
 
 @Test func breaksStartAfterFocusAndLiftAppBlocks() throws {
-    var plan = Plan(name: "Work", apps: [BlockedApp(bundleID: "com.hnc.Discord", name: "Discord", path: "/Applications/Discord.app")])
+    var plan = Plan(name: "Work", domains: ["linkedin.com"], apps: [BlockedApp(bundleID: "com.hnc.Discord", name: "Discord", path: "/Applications/Discord.app")])
     var state = NotchCatState(plans: [plan])
     plan = state.plans[0]
     try state.turnOn(plan.id)
@@ -153,9 +154,11 @@ import Testing
     state.advanceBreaks(now: due)
     #expect(state.breakEndsAt == due.addingTimeInterval(NotchCatState.breakLength))
     #expect(state.blockedBundleIDs == [NotchCatState.activityMonitorBundleID])
+    #expect(state.blockedDomains.isEmpty)
 
     state.advanceBreaks(now: due.addingTimeInterval(NotchCatState.breakLength))
     #expect(state.breakEndsAt == nil)
     #expect(state.blockedBundleIDs.contains("com.hnc.Discord"))
+    #expect(state.blockedDomains == ["linkedin.com"])
     #expect(state.focusUntilBreak(at: due.addingTimeInterval(NotchCatState.breakLength)) == NotchCatState.focusBeforeBreak)
 }

@@ -49,7 +49,9 @@ public struct NotchCatState: Codable, Equatable, Sendable {
     }
 
     public var blockedDomains: [String] {
-        Array(Set(plans.filter(\.isOn).flatMap(\.domains))).sorted()
+        guard breakEndsAt == nil else { return [] }
+
+        return Array(Set(plans.filter(\.isOn).flatMap(\.domains))).sorted()
     }
 
     public var blockedBundleIDs: Set<String> {
