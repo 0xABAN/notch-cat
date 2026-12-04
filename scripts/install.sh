@@ -27,6 +27,7 @@ cp Support/mascot.png Support/AppIcon.icns "$app/Contents/Resources/"
 cp "$bin/NotchCat" "$bin/notchcat-host" "$app/Contents/MacOS/"
 codesign --force --sign - "$app/Contents/MacOS/notchcat-host"
 codesign --force --sign - "$app"
+pkill -f "$app/Contents/MacOS/notchcat-host" || true
 
 install -d /Library/PrivilegedHelperTools
 install -m 755 "$bin/notchcatd" /Library/PrivilegedHelperTools/notchcatd
