@@ -34,7 +34,7 @@ final class BreakCoach {
         }
 
         if shownBreakEndsAt == nil, let breakEndsAt = state.breakEndsAt, breakEndsAt.timeIntervalSince(now) > NotchCatState.breakLength - 10 {
-            Notifications.post(title: "Break time", body: "50 minutes of focus. Everything’s unblocked for 5 minutes.")
+            Notifications.post(title: "Break time", body: "Take a few minutes.")
         }
 
         shownBreakEndsAt = state.breakEndsAt
