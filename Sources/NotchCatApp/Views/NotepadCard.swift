@@ -28,7 +28,7 @@ struct NotepadCard: View {
                     .scrollIndicators(.never)
                     .tint(Theme.ink)
                     .padding(.horizontal, -5)
-                    .onChange(of: text) { DailyNote.save(text, for: day) }
+                    .onChange(of: text) { Note.save(text) }
 
                 Label("\(wordCount) \(wordCount == 1 ? "word" : "words")", systemImage: "text.alignleft")
                     .font(.system(size: 12, weight: .medium))
@@ -40,24 +40,36 @@ struct NotepadCard: View {
         }
         .onAppear {
             day = Date()
-            text = DailyNote.load(for: day)
+            text = Note.load()
         }
     }
 }
 
-private enum DailyNote {
+private enum Note {
     static let folder = URL.applicationSupportDirectory.appending(path: "Notch Cat/Notes")
+    static let url = folder.appending(path: "notes.txt")
 
-    static func url(for day: Date) -> URL {
-        folder.appending(path: day.formatted(Date.ISO8601FormatStyle(timeZone: .current).year().month().day()) + ".txt")
+    static func load() -> String {
+        if let text = try? String(contentsOf: url, encoding: .utf8) {
+            return text
+        }
+
+        return latestDailyNote()
     }
 
-    static func load(for day: Date) -> String {
-        (try? String(contentsOf: url(for: day), encoding: .utf8)) ?? ""
-    }
-
-    static func save(_ text: String, for day: Date) {
+    static func save(_ text: String) {
         try! FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        try! text.write(to: url(for: day), atomically: true, encoding: .utf8)
+        try! text.write(to: url, atomically: true, encoding: .utf8)
+    }
+
+    private static func latestDailyNote() -> String {
+        let names = (try? FileManager.default.contentsOfDirectory(atPath: folder.path())) ?? []
+
+        let notes = names
+            .filter { $0.hasPrefix("20") && $0.hasSuffix(".txt") }
+            .sorted(by: >)
+            .compactMap { try? String(contentsOf: folder.appending(path: $0), encoding: .utf8) }
+
+        return notes.first { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty } ?? ""
     }
 }
