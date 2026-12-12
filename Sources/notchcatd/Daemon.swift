@@ -99,9 +99,10 @@ final class Daemon: NSObject, NSXPCListenerDelegate, NotchCatDaemonXPC {
 
         _ = state.finishStops(now: now)
         tallyFocus(now: now)
+        state.turnAllOnEachMorning(now: now)
         state.advanceBreaks(now: now)
 
-        if state.plans != before.plans || state.breakEndsAt != before.breakEndsAt || now.timeIntervalSince(lastSave) >= 60 {
+        if state.plans != before.plans || state.breakEndsAt != before.breakEndsAt || state.lastDailyOn != before.lastDailyOn || now.timeIntervalSince(lastSave) >= 60 {
             saveState()
         }
 

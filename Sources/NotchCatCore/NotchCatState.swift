@@ -39,11 +39,13 @@ public struct NotchCatState: Codable, Equatable, Sendable {
     ]
     public static let focusBeforeBreak: TimeInterval = 50 * 60
     public static let breakLength: TimeInterval = 5 * 60
+    public static let dailyOnHour = 7
 
     public var plans: [Plan] = []
     public var focus = FocusTally()
     public var breakEndsAt: Date?
     public var focusAtLastBreak: TimeInterval?
+    public var lastDailyOn: Date?
 
     public init(plans: [Plan] = []) {
         self.plans = plans
@@ -56,6 +58,7 @@ public struct NotchCatState: Codable, Equatable, Sendable {
         focus = try container.decodeIfPresent(FocusTally.self, forKey: .focus) ?? FocusTally()
         breakEndsAt = try container.decodeIfPresent(Date.self, forKey: .breakEndsAt)
         focusAtLastBreak = try container.decodeIfPresent(TimeInterval.self, forKey: .focusAtLastBreak)
+        lastDailyOn = try container.decodeIfPresent(Date.self, forKey: .lastDailyOn)
     }
 
     public var blockedDomains: [String] {
@@ -144,6 +147,25 @@ public struct NotchCatState: Codable, Equatable, Sendable {
         guard !plans[index].isOn else { throw NotchCatError.planIsOn }
 
         plans.remove(at: index)
+    }
+
+    public mutating func turnAllOnEachMorning(now: Date, calendar: Calendar = .current) {
+        let today = calendar.startOfDay(for: now)
+
+        guard let lastDailyOn else {
+            self.lastDailyOn = today
+            return
+        }
+
+        let morning = calendar.date(bySettingHour: Self.dailyOnHour, minute: 0, second: 0, of: now)!
+        guard lastDailyOn < today, now >= morning else { return }
+
+        self.lastDailyOn = today
+
+        for index in plans.indices {
+            plans[index].isOn = true
+            plans[index].stopsAt = nil
+        }
     }
 
     public mutating func turnOn(_ id: UUID) throws {

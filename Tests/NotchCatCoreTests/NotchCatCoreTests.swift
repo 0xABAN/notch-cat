@@ -159,3 +159,28 @@ import Testing
     #expect(state.blockedDomains == ["linkedin.com"])
     #expect(state.focusUntilBreak(at: due.addingTimeInterval(NotchCatState.breakLength)) == NotchCatState.focusBeforeBreak)
 }
+
+@Test func plansTurnBackOnEachMorningAtSeven() throws {
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = TimeZone(identifier: "UTC")!
+
+    let midnight = calendar.startOfDay(for: Date())
+    var state = NotchCatState(plans: [Plan(name: "Work"), Plan(name: "Social")])
+
+    state.turnAllOnEachMorning(now: midnight.addingTimeInterval(10 * 3600), calendar: calendar)
+    #expect(state.plans.allSatisfy { !$0.isOn })
+
+    let nextDay = midnight.addingTimeInterval(86400)
+    state.turnAllOnEachMorning(now: nextDay.addingTimeInterval(6 * 3600), calendar: calendar)
+    #expect(state.plans.allSatisfy { !$0.isOn })
+
+    try state.turnOn(state.plans[0].id)
+    try state.confirmStop(state.plans[0].id, typed: "a", challenge: "a", now: nextDay)
+
+    state.turnAllOnEachMorning(now: nextDay.addingTimeInterval(7 * 3600 + 60), calendar: calendar)
+    #expect(state.plans.allSatisfy { $0.isOn && $0.stopsAt == nil })
+
+    state.plans[1].isOn = false
+    state.turnAllOnEachMorning(now: nextDay.addingTimeInterval(20 * 3600), calendar: calendar)
+    #expect(!state.plans[1].isOn)
+}
